@@ -57,8 +57,8 @@ begin until this phase is complete.
 
 **⚠ CRITICAL**: Complete before any Phase 3+ work.
 
-- [ ] T015 Create `TeaBag` model in `lib/models/tea_bag.dart` — all fields per `data-model.md` (name, brand, teaType enum, variety, country, imageUrl, quantity, acquisition, ratings, tags, notes, searchTokens, createdAt, updatedAt, createdBy); implement `fromJson(Map)` and `toJson()` manually (no code-gen); include `copyWith`
-- [ ] T016 [P] Create `TradeProposal` model in `lib/models/trade_proposal.dart` — fields: fromUserId, fromUserName, targetTeaBagId, targetTeaBagName, message, status ("pending"), createdAt; `fromJson`/`toJson`
+- [x] T015 Create `TeaBag` model in `lib/models/tea_bag.dart` — all fields per `data-model.md` (name, brand, teaType enum, variety, country, imageUrl, quantity, acquisition, ratings, tags, notes, searchTokens, createdAt, updatedAt, createdBy); implement `fromJson(Map)` and `toJson()` manually (no code-gen); include `copyWith`
+- [x] T016 [P] Create `TradeProposal` model in `lib/models/trade_proposal.dart` — fields: fromUserId, fromUserName, targetTeaBagId, targetTeaBagName, message, status ("pending"), createdAt; `fromJson`/`toJson`
 - [ ] T017 Create `AuthService` in `lib/services/auth_service.dart` — `signInWithEmail(email, password)`, `signInWithGoogle()`, `signOut()`, `Stream<User?> authStateChanges`, `Future<bool> isAdmin(String uid)` (Firestore `/admins/{uid}` existence check); expose `currentUser` getter
 - [ ] T018 [P] Wire `lib/main.dart`: `Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform)`, enable Firestore offline persistence (`FirebaseFirestore.instance.settings = Settings(persistenceEnabled: true)`), `ProviderScope`, `runApp(const App())`
 - [ ] T019 [P] Create `ConnectivityService` in `lib/services/connectivity_service.dart` — wraps `Connectivity().onConnectivityChanged`; exposes `Stream<bool> isOnline` and `bool get isOnlineNow`

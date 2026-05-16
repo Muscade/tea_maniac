@@ -54,4 +54,35 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get offlineNewEntryMessage =>
       'Добавление новых записей требует подключения к интернету.';
+
+  @override
+  String get collectionTitle => 'Коллекция';
+
+  @override
+  String itemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count элементов',
+      few: '$count элемента',
+      one: '1 элемент',
+      zero: 'Нет элементов',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sortBy => 'Сортировка';
+
+  @override
+  String get filterBy => 'Фильтр';
+
+  @override
+  String get noItems => 'Коллекция пуста';
+
+  @override
+  String get noResults => 'Ничего не найдено';
+
+  @override
+  String get searchHint => 'Поиск по коллекции…';
 }

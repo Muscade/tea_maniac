@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/collection/collection_screen.dart';
+import '../../features/detail/detail_screen.dart';
+import '../../features/search/search_screen.dart';
+
 // ---------------------------------------------------------------------------
 // Named route paths
 // ---------------------------------------------------------------------------
@@ -18,7 +22,7 @@ class AppRoutes {
 }
 
 // ---------------------------------------------------------------------------
-// Placeholder screens — replaced phase-by-phase
+// Placeholder — for screens not yet implemented
 // ---------------------------------------------------------------------------
 class _Placeholder extends StatelessWidget {
   const _Placeholder(this.label);
@@ -39,7 +43,7 @@ final GoRouter appRouter = GoRouter(
   routes: [
     GoRoute(
       path: AppRoutes.collection,
-      builder: (_, _) => const _Placeholder('CollectionScreen'),
+      builder: (_, _) => const CollectionScreen(),
     ),
     GoRoute(
       path: AppRoutes.signIn,
@@ -48,7 +52,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.detail,
       builder: (_, state) =>
-          _Placeholder('DetailScreen — id: ${state.pathParameters['id']}'),
+          DetailScreen(teaBagId: state.pathParameters['id']!),
     ),
     GoRoute(
       path: AppRoutes.add,
@@ -61,12 +65,12 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.search,
-      builder: (_, _) => const _Placeholder('SearchScreen'),
+      builder: (_, _) => const SearchScreen(),
     ),
     GoRoute(
       path: AppRoutes.trade,
       builder: (_, state) =>
-          _Placeholder('TradeProposalScreen — teaBagId: ${state.pathParameters['teaBagId']}'),
+          _Placeholder('TradeProposalScreen — ${state.pathParameters['teaBagId']}'),
     ),
     GoRoute(
       path: AppRoutes.settings,

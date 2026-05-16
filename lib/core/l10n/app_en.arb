@@ -32,5 +32,24 @@
   "offlinePhotoMessage": "Photo upload requires a connection. You can fill in fields now and save when online.",
   "@offlinePhotoMessage": {},
   "offlineNewEntryMessage": "Adding new entries requires an internet connection.",
-  "@offlineNewEntryMessage": {}
+  "@offlineNewEntryMessage": {},
+
+  "collectionTitle": "Collection",
+  "@collectionTitle": {},
+  "itemCount": "{count,plural, =0{No items} =1{1 item} other{{count} items}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "sortBy": "Sort by",
+  "@sortBy": {},
+  "filterBy": "Filter",
+  "@filterBy": {},
+  "noItems": "Collection is empty",
+  "@noItems": {},
+  "noResults": "No results found",
+  "@noResults": {},
+  "searchHint": "Search collection…",
+  "@searchHint": {}
 }

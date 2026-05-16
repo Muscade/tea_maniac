@@ -54,4 +54,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get offlineNewEntryMessage =>
       'Adding new entries requires an internet connection.';
+
+  @override
+  String get collectionTitle => 'Collection';
+
+  @override
+  String itemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+      zero: 'No items',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get filterBy => 'Filter';
+
+  @override
+  String get noItems => 'Collection is empty';
+
+  @override
+  String get noResults => 'No results found';
+
+  @override
+  String get searchHint => 'Search collection…';
 }

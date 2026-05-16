@@ -16,5 +16,18 @@
   "errorGeneric": "Что-то пошло не так. Попробуйте ещё раз.",
   "offlineMessage": "Нет подключения к интернету",
   "offlinePhotoMessage": "Загрузка фото требует подключения. Заполните поля сейчас и сохраните при наличии сети.",
-  "offlineNewEntryMessage": "Добавление новых записей требует подключения к интернету."
+  "offlineNewEntryMessage": "Добавление новых записей требует подключения к интернету.",
+
+  "collectionTitle": "Коллекция",
+  "itemCount": "{count,plural, =0{Нет элементов} =1{1 элемент} few{{count} элемента} other{{count} элементов}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "sortBy": "Сортировка",
+  "filterBy": "Фильтр",
+  "noItems": "Коллекция пуста",
+  "noResults": "Ничего не найдено",
+  "searchHint": "Поиск по коллекции…"
 }

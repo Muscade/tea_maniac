@@ -39,7 +39,7 @@ and testing of each story.
 - [x] T006 [P] Create Material 3 theme in `lib/core/theme/app_theme.dart` — warm tea palette (amber/brown primaries, seeded ColorScheme); export `AppTheme.light()` and `AppTheme.dark()`
 - [x] T007 [P] Create ARB files `lib/core/l10n/app_ru.arb` and `lib/core/l10n/app_en.arb` with placeholder key structure (appTitle, common actions); add `flutter gen-l10n` config to `pubspec.yaml`; run `flutter gen-l10n`
 - [x] T008 Create GoRouter config in `lib/core/router/router.dart` — define named routes for all screens with placeholder screens; export `appRouter`
-- [ ] T009 Create `lib/app.dart` — `MaterialApp.router` with `appRouter`, `AppTheme`, `AppLocalizations`, Riverpod `ProviderScope` in `lib/main.dart`
+- [x] T009 Create `lib/app.dart` — `MaterialApp.router` with `appRouter`, `AppTheme`, `AppLocalizations`, Riverpod `ProviderScope` in `lib/main.dart`
 - [ ] T010 Configure Firebase Emulator Suite: add `firebase.json` (firestore + storage + auth emulators); add `useEmulator: true` flag in `lib/core/constants/app_config.dart` (gated by Dart define)
 - [ ] T011 [P] Create GitHub Actions workflow `.github/workflows/flutter-ci.yml`: trigger on PR; steps: `flutter pub get`, `flutter analyze` (fail on warnings), `flutter test`
 - [ ] T012 Write Firestore Security Rules in `firestore.rules` per `contracts/firestore-security.md` — MVP: `/admins` collection existence check, anonymous field masking for `tea_bags`, trade proposal read/write rules, settings read rule

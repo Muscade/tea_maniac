@@ -39,46 +39,46 @@ final GoRouter appRouter = GoRouter(
   routes: [
     GoRoute(
       path: AppRoutes.collection,
-      builder: (_, __) => const _Placeholder('CollectionScreen'),
+      builder: (_, _) => const _Placeholder('CollectionScreen'),
     ),
     GoRoute(
       path: AppRoutes.signIn,
-      builder: (_, __) => const _Placeholder('SignInScreen'),
+      builder: (_, _) => const _Placeholder('SignInScreen'),
     ),
     GoRoute(
       path: AppRoutes.detail,
-      builder: (context, state) =>
+      builder: (_, state) =>
           _Placeholder('DetailScreen — id: ${state.pathParameters['id']}'),
     ),
     GoRoute(
       path: AppRoutes.add,
-      builder: (_, __) => const _Placeholder('AddEditScreen (add)'),
+      builder: (_, _) => const _Placeholder('AddEditScreen (add)'),
     ),
     GoRoute(
       path: AppRoutes.edit,
-      builder: (context, state) =>
+      builder: (_, state) =>
           _Placeholder('AddEditScreen (edit) — id: ${state.pathParameters['id']}'),
     ),
     GoRoute(
       path: AppRoutes.search,
-      builder: (_, __) => const _Placeholder('SearchScreen'),
+      builder: (_, _) => const _Placeholder('SearchScreen'),
     ),
     GoRoute(
       path: AppRoutes.trade,
-      builder: (context, state) =>
+      builder: (_, state) =>
           _Placeholder('TradeProposalScreen — teaBagId: ${state.pathParameters['teaBagId']}'),
     ),
     GoRoute(
       path: AppRoutes.settings,
-      builder: (_, __) => const _Placeholder('SettingsScreen'),
+      builder: (_, _) => const _Placeholder('SettingsScreen'),
     ),
     GoRoute(
       path: AppRoutes.photo,
-      builder: (_, __) => const _Placeholder('FullscreenPhotoScreen'),
+      builder: (_, _) => const _Placeholder('FullscreenPhotoScreen'),
     ),
     GoRoute(
       path: AppRoutes.proposals,
-      builder: (_, __) => const _Placeholder('ProposalsListScreen'),
+      builder: (_, _) => const _Placeholder('ProposalsListScreen'),
     ),
   ],
 );

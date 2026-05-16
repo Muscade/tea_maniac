@@ -30,12 +30,12 @@ and testing of each story.
 
 **Purpose**: Flutter project, Firebase wiring, CI, Emulator — precondition for all phases.
 
-- [ ] T001 Create Flutter project: `flutter create --org com.teamaniac tea_maniac .` (overwrites template if already scaffolded)
-- [ ] T002 [P] Configure `.gitignore` — add Flutter, Firebase, and Dart tool entries; commit `firebase_options.dart` explicitly
+- [x] T001 Create Flutter project: `flutter create --org com.teamaniac tea_maniac .` (overwrites template if already scaffolded)
+- [x] T002 [P] Configure `.gitignore` — add Flutter, Firebase, and Dart tool entries; commit `firebase_options.dart` explicitly
 - [ ] T003 Create Firebase project in Firebase Console: enable Firestore (Native mode), Firebase Storage, Firebase Auth (Email/Password + Google Sign-In)
 - [ ] T004 Run `flutterfire configure` → generates `lib/core/firebase_options.dart`
-- [ ] T005 Add all MVP dependencies to `pubspec.yaml`: `firebase_core`, `firebase_auth`, `cloud_firestore`, `firebase_storage`, `go_router`, `flutter_riverpod`, `image_picker`, `flutter_image_compress`, `cached_network_image`, `flutter_localizations`, `intl`; run `flutter pub get`
-- [ ] T005a [P] Add remaining MVP dependencies to `pubspec.yaml`: `shared_preferences`, `photo_view`, `share_plus`; run `flutter pub get`
+- [x] T005 Add all MVP dependencies to `pubspec.yaml`: `firebase_core`, `firebase_auth`, `cloud_firestore`, `firebase_storage`, `go_router`, `flutter_riverpod`, `image_picker`, `flutter_image_compress`, `cached_network_image`, `flutter_localizations`, `intl`; run `flutter pub get`
+- [x] T005a [P] Add remaining MVP dependencies to `pubspec.yaml`: `shared_preferences`, `photo_view`, `share_plus`; run `flutter pub get`
 - [ ] T006 [P] Create Material 3 theme in `lib/core/theme/app_theme.dart` — warm tea palette (amber/brown primaries, seeded ColorScheme); export `AppTheme.light()` and `AppTheme.dark()`
 - [ ] T007 [P] Create ARB files `lib/core/l10n/app_ru.arb` and `lib/core/l10n/app_en.arb` with placeholder key structure (appTitle, common actions); add `flutter gen-l10n` config to `pubspec.yaml`; run `flutter gen-l10n`
 - [ ] T008 Create GoRouter config in `lib/core/router/router.dart` — define named routes for all screens with placeholder screens; export `appRouter`

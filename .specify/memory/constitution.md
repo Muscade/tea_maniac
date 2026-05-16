@@ -1,20 +1,17 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: (template / unversioned) → 1.0.0
-Principles added:
-  - I. Code Quality (new)
-  - II. Testing Standards (new)
-  - III. User Experience Consistency (new)
-  - IV. Performance Requirements (new)
-Sections added:
-  - Non-Negotiable Constraints (sourced from docs/01-constitution.md §2)
-  - Development Workflow (sourced from docs/01-constitution.md §5 + docs/05-roadmap.md)
-Sections removed: none (initial fill of template)
+Version change: 1.0.0 → 1.1.0
+Principles modified: none (unchanged)
+Sections modified:
+  - Development Workflow: added mandatory per-task git commit rule (gate V)
+Sections added: none
+Sections removed: none
 Templates reviewed:
-  - .specify/templates/plan-template.md ✅ Constitution Check section compatible with principles I–IV
-  - .specify/templates/spec-template.md ✅ No new mandatory sections required
-  - .specify/templates/tasks-template.md ✅ Phase structure aligns with principle-driven task types
+  - .specify/templates/plan-template.md ✅ Constitution Check section compatible — no change required
+  - .specify/templates/spec-template.md ✅ No new mandatory sections required — no change required
+  - .specify/templates/tasks-template.md ✅ Notes section updated: "Commit after each task or logical group"
+    → "MUST commit after each task before moving to the next"
   - .specify/templates/commands/ ✅ No command files found (skip)
 Deferred TODOs: none — all placeholders resolved.
 -->
@@ -104,6 +101,15 @@ These constraints MUST NOT be relaxed without an explicit constitutional amendme
 5. For PRs touching list or scroll rendering: Flutter DevTools timeline confirms 60 fps on
    200+ items before merge.
 
+**Per-task commit discipline (gate V):**
+
+Each completed implementation task MUST be committed to git before the next task begins.
+The commit message MUST reference the task ID from `tasks.md` (e.g.,
+`feat: implement TeaBagService [T020]`). Parallel tasks (marked `[P]`) MAY be batched into
+a single commit if they are completed together, but each batch MUST be committed before
+moving to any dependent task. This rule creates an atomic, bisectable history tied to the
+task plan and makes it trivial to identify which task introduced a regression.
+
 **Amendment procedure**: Any change to a Core Principle or Non-Negotiable Constraint requires
 a written rationale documenting why the current rule is insufficient, a version bump per the
 versioning policy below, and an update of all affected Specify templates.
@@ -134,4 +140,4 @@ part of the Definition of Done check defined in `docs/05-roadmap.md`.
 - Phase definitions and DoD: `docs/05-roadmap.md`
 - Data model and security rules: `docs/04-data-model.md`
 
-**Version**: 1.0.0 | **Ratified**: 2026-05-16 | **Last Amended**: 2026-05-16
+**Version**: 1.1.0 | **Ratified**: 2026-05-16 | **Last Amended**: 2026-05-17

@@ -36,7 +36,7 @@ and testing of each story.
 - [ ] T004 Run `flutterfire configure` → generates `lib/core/firebase_options.dart`
 - [x] T005 Add all MVP dependencies to `pubspec.yaml`: `firebase_core`, `firebase_auth`, `cloud_firestore`, `firebase_storage`, `go_router`, `flutter_riverpod`, `image_picker`, `flutter_image_compress`, `cached_network_image`, `flutter_localizations`, `intl`; run `flutter pub get`
 - [x] T005a [P] Add remaining MVP dependencies to `pubspec.yaml`: `shared_preferences`, `photo_view`, `share_plus`; run `flutter pub get`
-- [ ] T006 [P] Create Material 3 theme in `lib/core/theme/app_theme.dart` — warm tea palette (amber/brown primaries, seeded ColorScheme); export `AppTheme.light()` and `AppTheme.dark()`
+- [x] T006 [P] Create Material 3 theme in `lib/core/theme/app_theme.dart` — warm tea palette (amber/brown primaries, seeded ColorScheme); export `AppTheme.light()` and `AppTheme.dark()`
 - [ ] T007 [P] Create ARB files `lib/core/l10n/app_ru.arb` and `lib/core/l10n/app_en.arb` with placeholder key structure (appTitle, common actions); add `flutter gen-l10n` config to `pubspec.yaml`; run `flutter gen-l10n`
 - [ ] T008 Create GoRouter config in `lib/core/router/router.dart` — define named routes for all screens with placeholder screens; export `appRouter`
 - [ ] T009 Create `lib/app.dart` — `MaterialApp.router` with `appRouter`, `AppTheme`, `AppLocalizations`, Riverpod `ProviderScope` in `lib/main.dart`

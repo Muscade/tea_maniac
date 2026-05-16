@@ -1,50 +1,137 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+SYNC IMPACT REPORT
+==================
+Version change: (template / unversioned) → 1.0.0
+Principles added:
+  - I. Code Quality (new)
+  - II. Testing Standards (new)
+  - III. User Experience Consistency (new)
+  - IV. Performance Requirements (new)
+Sections added:
+  - Non-Negotiable Constraints (sourced from docs/01-constitution.md §2)
+  - Development Workflow (sourced from docs/01-constitution.md §5 + docs/05-roadmap.md)
+Sections removed: none (initial fill of template)
+Templates reviewed:
+  - .specify/templates/plan-template.md ✅ Constitution Check section compatible with principles I–IV
+  - .specify/templates/spec-template.md ✅ No new mandatory sections required
+  - .specify/templates/tasks-template.md ✅ Phase structure aligns with principle-driven task types
+  - .specify/templates/commands/ ✅ No command files found (skip)
+Deferred TODOs: none — all placeholders resolved.
+-->
+
+# Tea Collection App Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Code Quality
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+All Dart/Flutter source code MUST pass `flutter analyze` with zero errors and zero warnings
+before any PR is merged. Code MUST follow clean architecture separation: `domain/` entities
+and use-cases MUST NOT import from `data/` or `features/`. Every public API in `data/` and
+`domain/` layers MUST carry explicit type annotations; use of `dynamic` requires an inline
+comment explaining why it cannot be avoided. Firestore Cloud Function code (TypeScript) MUST
+compile without errors and MUST pass `eslint` with the project-level config.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+**Rationale**: The single-owner nature of this project means code smell accumulates silently.
+Static analysis and architecture discipline prevent technical debt from compounding across
+the Flutter + Firebase + Cloud Functions stack.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Testing Standards
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+Domain use-cases MUST have unit-test coverage ≥ 80 % (measured by `flutter test --coverage`).
+Firestore Security Rules MUST be covered by `@firebase/rules-unit-testing` tests that verify
+all three role combinations: admin, viewer, and anonymous. New Cloud Functions MUST include at
+least one integration test executed against the Firebase Emulator Suite. Widget tests MUST
+exist for `CollectionScreen` and `AddEditItemScreen`. Tests are written before implementation
+(red → green → refactor); no feature branch may be merged with failing tests in CI.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**Rationale**: Derived from the project Quality Gates (docs/01-constitution.md §5). Security
+rule regressions are invisible without automated coverage. Domain coverage ≥ 80 % provides
+confidence without over-engineering the test suite.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. User Experience Consistency
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+The application MUST be mobile-first: all primary workflows are designed for one-handed phone
+use before tablet or web adaptation. Adding a new tea bag MUST be completable in ≤ 4 taps
+from the home screen. The visual catalog (photo-centric card grid) is the canonical
+presentation mode; list and grouped views MUST NOT sacrifice photo prominence. All UI text
+MUST exist in both Russian (primary) and English; language switching MUST take effect without
+an app restart. LLM suggestions (autofill, semantic search, recommendations) MUST be
+presented as editable proposals and MUST NOT be auto-applied without explicit user
+confirmation.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**Rationale**: Derived from Design Principles (docs/01-constitution.md §4). The primary user
+is a collector adding bags immediately after receipt, often one-handed. Consistent visual
+language and full localization serve both the administrator and international viewers.
+
+### IV. Performance Requirements
+
+Scrolling through 200+ tea bag cards MUST maintain 60 fps on a mid-range Android device,
+verified via Flutter DevTools performance overlay before any release. Photos MUST be
+compressed to ≤ 500 KB before upload to Firebase Storage. The `llmAutoFill` Cloud Function
+MUST return a result within 5 seconds; on timeout it MUST surface a manual-entry fallback
+rather than blocking the form. LLM search (`llmSearch`) MUST return results within 10
+seconds. Text search via Firestore `searchTokens` MUST operate offline using Firestore's
+local persistence cache.
+
+**Rationale**: Derived from Acceptance Criteria across F-01, F-03, F-06
+(docs/03-features.md) and the Quality Gates table (docs/01-constitution.md §5).
+Scroll-performance regressions are immediately user-visible and erode trust in the
+photo-centric catalog that is central to the product experience.
+
+## Non-Negotiable Constraints
+
+These constraints MUST NOT be relaxed without an explicit constitutional amendment:
+
+| # | Constraint |
+|---|-----------|
+| N1 | The application MUST run on Android, iOS, and web from a single Flutter codebase. |
+| N2 | All collection data MUST be stored in Firebase Firestore; no alternative backend is permitted in v1. |
+| N3 | Offline viewing of previously loaded collection data MUST work via Firestore's offline persistence cache. |
+| N4 | Photos MUST be compressed to ≤ 500 KB before upload to Firebase Storage. |
+| N5 | Administrator and Viewer roles MUST be enforced at the Firestore Security Rules level, not only in UI logic. |
+| N6 | The Anthropic API key MUST NOT reach the client; all Claude API calls MUST be proxied through Cloud Functions. |
+| N7 | All UI text MUST be localized in Russian and English using the `intl` + ARB mechanism; no hardcoded strings. |
+
+## Development Workflow
+
+**Quality gates that MUST pass on every pull request:**
+
+1. `flutter analyze` — zero errors, zero warnings.
+2. `flutter test --coverage` — domain layer coverage ≥ 80 %.
+3. Firebase Security Rules tests pass (`npm test` in `firestore-rules-tests/`).
+4. Manual smoke: add a new tea bag from photo to saved in ≤ 4 taps.
+5. For PRs touching list or scroll rendering: Flutter DevTools timeline confirms 60 fps on
+   200+ items before merge.
+
+**Amendment procedure**: Any change to a Core Principle or Non-Negotiable Constraint requires
+a written rationale documenting why the current rule is insufficient, a version bump per the
+versioning policy below, and an update of all affected Specify templates.
+
+**Complexity justification**: Any addition of a new Flutter package, Cloud Function, or
+Firestore top-level collection MUST be documented in the relevant `plan.md` under the
+"Complexity Tracking" section.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all ad-hoc development conventions. All feature plans
+(`plan.md`) and specifications (`spec.md`) MUST include a "Constitution Check" section
+verifying compliance with Core Principles I–IV and all Non-Negotiable Constraints N1–N7.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Versioning policy**:
+- MAJOR: Removal or backward-incompatible redefinition of a Core Principle or Non-Negotiable
+  Constraint.
+- MINOR: Addition of a new principle, constraint, or section with materially expanded
+  guidance.
+- PATCH: Clarifications, wording corrections, or typo fixes that do not alter intent.
+
+**Compliance review**: Conducted at each phase boundary (Phase 0→1, 1→2, 2→3, 3→4) as
+part of the Definition of Done check defined in `docs/05-roadmap.md`.
+
+**Runtime guidance references**:
+- Technology choices: `docs/02-tech-stack.md`
+- Feature acceptance criteria: `docs/03-features.md`
+- Phase definitions and DoD: `docs/05-roadmap.md`
+- Data model and security rules: `docs/04-data-model.md`
+
+**Version**: 1.0.0 | **Ratified**: 2026-05-16 | **Last Amended**: 2026-05-16

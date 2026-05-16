@@ -1,0 +1,20 @@
+{
+  "@@locale": "ru",
+
+  "appTitle": "Коллекция чая",
+  "actionSave": "Сохранить",
+  "actionCancel": "Отмена",
+  "actionDelete": "Удалить",
+  "actionEdit": "Редактировать",
+  "actionAdd": "Добавить",
+  "actionSearch": "Поиск",
+  "actionClose": "Закрыть",
+  "actionConfirm": "Подтвердить",
+  "actionRetry": "Повторить",
+
+  "loading": "Загрузка…",
+  "errorGeneric": "Что-то пошло не так. Попробуйте ещё раз.",
+  "offlineMessage": "Нет подключения к интернету",
+  "offlinePhotoMessage": "Загрузка фото требует подключения. Заполните поля сейчас и сохраните при наличии сети.",
+  "offlineNewEntryMessage": "Добавление новых записей требует подключения к интернету."
+}

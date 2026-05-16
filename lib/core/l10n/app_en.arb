@@ -1,0 +1,36 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "Tea Collection",
+  "@appTitle": { "description": "Application title shown in AppBar and task switcher" },
+
+  "actionSave": "Save",
+  "@actionSave": {},
+  "actionCancel": "Cancel",
+  "@actionCancel": {},
+  "actionDelete": "Delete",
+  "@actionDelete": {},
+  "actionEdit": "Edit",
+  "@actionEdit": {},
+  "actionAdd": "Add",
+  "@actionAdd": {},
+  "actionSearch": "Search",
+  "@actionSearch": {},
+  "actionClose": "Close",
+  "@actionClose": {},
+  "actionConfirm": "Confirm",
+  "@actionConfirm": {},
+  "actionRetry": "Retry",
+  "@actionRetry": {},
+
+  "loading": "Loading…",
+  "@loading": {},
+  "errorGeneric": "Something went wrong. Please try again.",
+  "@errorGeneric": {},
+  "offlineMessage": "No internet connection",
+  "@offlineMessage": {},
+  "offlinePhotoMessage": "Photo upload requires a connection. You can fill in fields now and save when online.",
+  "@offlinePhotoMessage": {},
+  "offlineNewEntryMessage": "Adding new entries requires an internet connection.",
+  "@offlineNewEntryMessage": {}
+}

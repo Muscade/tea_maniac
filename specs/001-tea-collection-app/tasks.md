@@ -42,7 +42,7 @@ and testing of each story.
 - [x] T009 Create `lib/app.dart` — `MaterialApp.router` with `appRouter`, `AppTheme`, `AppLocalizations`, Riverpod `ProviderScope` in `lib/main.dart`
 - [x] T010 Configure Firebase Emulator Suite: add `firebase.json` (firestore + storage + auth emulators); add `useEmulator: true` flag in `lib/core/constants/app_config.dart` (gated by Dart define)
 - [x] T011 [P] Create GitHub Actions workflow `.github/workflows/flutter-ci.yml`: trigger on PR; steps: `flutter pub get`, `flutter analyze` (fail on warnings), `flutter test`
-- [ ] T012 Write Firestore Security Rules in `firestore.rules` per `contracts/firestore-security.md` — MVP: `/admins` collection existence check, anonymous field masking for `tea_bags`, trade proposal read/write rules, settings read rule
+- [x] T012 Write Firestore Security Rules in `firestore.rules` per `contracts/firestore-security.md` — MVP: `/admins` collection existence check, anonymous field masking for `tea_bags`, trade proposal read/write rules, settings read rule
 - [ ] T013 Write Firestore Security Rules tests in `firestore-rules-tests/rules.test.js` — cover all 17 scenarios from `contracts/firestore-security.md`; configure `package.json` with `@firebase/rules-unit-testing` + Jest; verify all pass against Emulator
 - [ ] T014 [P] Create seed script `scripts/seed.dart` — reads filenames from `photos/`, parses `Brand_TeaName.ext` pattern, creates Firestore draft documents and uploads to Storage via Admin SDK or Emulator
 

@@ -1,0 +1,256 @@
+// Seed script: reads photos/ directory, creates Firestore draft documents,
+// and uploads images to Firebase Storage.
+//
+// Usage (against emulator):
+//   dart run scripts/seed.dart --emulator
+//
+// Usage (against production — requires GOOGLE_APPLICATION_CREDENTIALS):
+//   dart run scripts/seed.dart
+//
+// Filename convention: Brand_TeaName.jpg or Brand_Series_TeaName.jpg
+// Numeric-only filenames (e.g. 1000130331.jpg) are treated as unnamed drafts.
+//
+// Dependencies (add to pubspec.yaml dev_dependencies if not present):
+//   http: any
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
+// ---------------------------------------------------------------------------
+// Config
+// ---------------------------------------------------------------------------
+
+const _photosDir = 'photos';
+const _projectId = 'tea-maniac'; // Firebase project ID
+
+// Emulator endpoints
+const _firestoreEmulatorBase =
+    'http://127.0.0.1:8080/v1/projects/$_projectId/databases/(default)/documents';
+const _storageEmulatorBase =
+    'http://127.0.0.1:9199/v0/b/$_projectId.appspot.com/o';
+
+// Production endpoints (when GOOGLE_APPLICATION_CREDENTIALS is set)
+const _firestoreBase =
+    'https://firestore.googleapis.com/v1/projects/$_projectId/databases/(default)/documents';
+const _storageBase =
+    'https://firebasestorage.googleapis.com/v0/b/$_projectId.appspot.com/o';
+
+// ---------------------------------------------------------------------------
+// Entry point
+// ---------------------------------------------------------------------------
+
+Future<void> main(List<String> args) async {
+  final useEmulator = args.contains('--emulator');
+  final firestoreBase = useEmulator ? _firestoreEmulatorBase : _firestoreBase;
+  final storageBase = useEmulator ? _storageEmulatorBase : _storageBase;
+
+  print('Tea Maniac Seed Script');
+  print('Mode: ${useEmulator ? "Emulator" : "Production"}');
+  print('Photos directory: $_photosDir');
+
+  final dir = Directory(_photosDir);
+  if (!dir.existsSync()) {
+    stderr.writeln('ERROR: Directory "$_photosDir" not found. Run from project root.');
+    exit(1);
+  }
+
+  final files = dir
+      .listSync()
+      .whereType<File>()
+      .where((f) => _isImage(f.path))
+      .toList()
+    ..sort((a, b) => a.path.compareTo(b.path));
+
+  print('Found ${files.length} image files.\n');
+
+  int created = 0;
+  int failed = 0;
+
+  for (final file in files) {
+    final meta = _parseMeta(file.path);
+    print('Processing: ${file.path}');
+    print('  name="${meta.name}", brand="${meta.brand}"');
+
+    try {
+      // 1. Upload image to Storage emulator
+      final storagePath = 'tea_bags/${meta.docId}/main.jpg';
+      final imageUrl = await _uploadImage(
+        storageBase: storageBase,
+        localFile: file,
+        storagePath: storagePath,
+        useEmulator: useEmulator,
+      );
+
+      // 2. Create Firestore document
+      await _createTeaBagDocument(
+        firestoreBase: firestoreBase,
+        meta: meta,
+        imageUrl: imageUrl,
+      );
+
+      print('  ✓ created (doc: ${meta.docId})');
+      created++;
+    } catch (e) {
+      stderr.writeln('  ✗ failed: $e');
+      failed++;
+    }
+  }
+
+  print('\nDone. Created: $created, Failed: $failed');
+}
+
+// ---------------------------------------------------------------------------
+// Filename parsing
+// ---------------------------------------------------------------------------
+
+class _TeaMeta {
+  final String docId;
+  final String name;
+  final String brand;
+  final String fileName;
+
+  const _TeaMeta({
+    required this.docId,
+    required this.name,
+    required this.brand,
+    required this.fileName,
+  });
+}
+
+// Parses Brand_TeaName.ext → brand="Brand", name="TeaName"
+// Numeric-only stem → brand="", name="Tea #<stem>"
+_TeaMeta _parseMeta(String filePath) {
+  final fileName = filePath.split(Platform.pathSeparator).last;
+  final stem = fileName.contains('.') ? fileName.split('.').first : fileName;
+  final docId = stem.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '-');
+
+  if (RegExp(r'^\d+$').hasMatch(stem)) {
+    return _TeaMeta(
+      docId: docId,
+      name: 'Tea #$stem',
+      brand: '',
+      fileName: fileName,
+    );
+  }
+
+  final parts = stem.split('_');
+  if (parts.length >= 2) {
+    return _TeaMeta(
+      docId: docId,
+      name: parts.sublist(1).join(' '),
+      brand: parts[0],
+      fileName: fileName,
+    );
+  }
+
+  return _TeaMeta(docId: docId, name: stem, brand: '', fileName: fileName);
+}
+
+// ---------------------------------------------------------------------------
+// Storage upload
+// ---------------------------------------------------------------------------
+
+Future<String> _uploadImage({
+  required String storageBase,
+  required File localFile,
+  required String storagePath,
+  required bool useEmulator,
+}) async {
+  final encodedPath = Uri.encodeComponent(storagePath);
+  final uri = Uri.parse('$storageBase/$encodedPath?uploadType=media');
+
+  final bytes = await localFile.readAsBytes();
+  final response = await http.post(
+    uri,
+    headers: {'Content-Type': 'image/jpeg'},
+    body: bytes,
+  );
+
+  if (response.statusCode != 200) {
+    throw HttpException(
+      'Storage upload failed (${response.statusCode}): ${response.body}',
+    );
+  }
+
+  // Build download URL
+  if (useEmulator) {
+    return '$storageBase/$encodedPath?alt=media';
+  }
+  final data = json.decode(response.body) as Map<String, dynamic>;
+  final token = (data['downloadTokens'] as String).split(',').first;
+  return '$storageBase/$encodedPath?alt=media&token=$token';
+}
+
+// ---------------------------------------------------------------------------
+// Firestore document creation
+// ---------------------------------------------------------------------------
+
+Future<void> _createTeaBagDocument({
+  required String firestoreBase,
+  required _TeaMeta meta,
+  required String imageUrl,
+}) async {
+  final uri = Uri.parse('$firestoreBase/tea_bags?documentId=${meta.docId}');
+
+  final now = DateTime.now().toUtc().toIso8601String();
+  final body = json.encode({
+    'fields': {
+      'name': {'stringValue': meta.name},
+      'brand': {'stringValue': meta.brand},
+      'teaType': {'stringValue': 'unknown'},
+      'variety': {'stringValue': ''},
+      'country': {'stringValue': ''},
+      'imageUrl': {'stringValue': imageUrl},
+      'quantity': {'integerValue': 1},
+      'tags': {'arrayValue': {'values': []}},
+      'notes': {'stringValue': ''},
+      'ratings': {'mapValue': {'fields': {}}},
+      'status': {'stringValue': 'owned'},
+      'searchTokens': {
+        'arrayValue': {
+          'values': _buildSearchTokens(meta.name, meta.brand)
+              .map((t) => {'stringValue': t})
+              .toList(),
+        },
+      },
+      'createdAt': {'timestampValue': now},
+      'updatedAt': {'timestampValue': now},
+      'createdBy': {'stringValue': 'seed-script'},
+      'isDraft': {'booleanValue': true},
+    },
+  });
+
+  final response = await http.post(
+    uri,
+    headers: {'Content-Type': 'application/json'},
+    body: body,
+  );
+
+  if (response.statusCode != 200) {
+    throw HttpException(
+      'Firestore create failed (${response.statusCode}): ${response.body}',
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+bool _isImage(String path) {
+  final lower = path.toLowerCase();
+  return lower.endsWith('.jpg') ||
+      lower.endsWith('.jpeg') ||
+      lower.endsWith('.png') ||
+      lower.endsWith('.webp');
+}
+
+List<String> _buildSearchTokens(String name, String brand) {
+  final tokens = <String>{};
+  for (final word in '$name $brand'.toLowerCase().split(RegExp(r'\s+'))) {
+    if (word.length > 1) tokens.add(word);
+  }
+  return tokens.toList();
+}

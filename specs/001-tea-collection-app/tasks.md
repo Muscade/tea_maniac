@@ -44,7 +44,7 @@ and testing of each story.
 - [x] T011 [P] Create GitHub Actions workflow `.github/workflows/flutter-ci.yml`: trigger on PR; steps: `flutter pub get`, `flutter analyze` (fail on warnings), `flutter test`
 - [x] T012 Write Firestore Security Rules in `firestore.rules` per `contracts/firestore-security.md` — MVP: `/admins` collection existence check, anonymous field masking for `tea_bags`, trade proposal read/write rules, settings read rule
 - [x] T013 Write Firestore Security Rules tests in `firestore-rules-tests/rules.test.js` — cover all 17 scenarios from `contracts/firestore-security.md`; configure `package.json` with `@firebase/rules-unit-testing` + Jest; verify all pass against Emulator
-- [ ] T014 [P] Create seed script `scripts/seed.dart` — reads filenames from `photos/`, parses `Brand_TeaName.ext` pattern, creates Firestore draft documents and uploads to Storage via Admin SDK or Emulator
+- [x] T014 [P] Create seed script `scripts/seed.dart` — reads filenames from `photos/`, parses `Brand_TeaName.ext` pattern, creates Firestore draft documents and uploads to Storage via Admin SDK or Emulator
 
 **Checkpoint**: `flutter run -d android` opens a placeholder app; CI is green on an empty project; `firebase emulators:start` runs without errors; Security Rules tests pass.
 

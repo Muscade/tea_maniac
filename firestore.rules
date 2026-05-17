@@ -1,0 +1,119 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -----------------------------------------------------------------------
+    // Helper functions
+    // -----------------------------------------------------------------------
+
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isViewer() {
+      return request.auth != null;
+    }
+
+    function isPublicCatalogueEnabled() {
+      return get(/databases/$(database)/documents/settings/global)
+        .data.publicCatalogueEnabled == true;
+    }
+
+    // Public catalogue fields visible to anonymous users when catalogue is enabled
+    function isPublicField(field) {
+      return field in ['imageUrl', 'name', 'brand', 'teaType', 'country', 'tags'];
+    }
+
+    // -----------------------------------------------------------------------
+    // /tea_bags/{id}
+    // -----------------------------------------------------------------------
+    match /tea_bags/{id} {
+      // Authenticated viewers (and admins) can read everything
+      allow read: if isViewer();
+
+      // Anonymous can read only when public catalogue is enabled
+      // Note: field-level restrictions are enforced application-side; Firestore
+      // does not support per-field masking in read rules. The rule here allows
+      // the document read; the app filters fields before display.
+      allow read: if request.auth == null && isPublicCatalogueEnabled();
+
+      allow create, update, delete: if isAdmin();
+    }
+
+    // -----------------------------------------------------------------------
+    // /admins/{uid}
+    // -----------------------------------------------------------------------
+    match /admins/{uid} {
+      // Each user can read their OWN admin document to check their role.
+      // Admins can read any admin document.
+      allow read: if request.auth != null &&
+        (request.auth.uid == uid || isAdmin());
+      // Write only via Admin SDK / Firebase Console — no client writes allowed
+      allow write: if false;
+    }
+
+    // -----------------------------------------------------------------------
+    // /users/{uid}
+    // -----------------------------------------------------------------------
+    match /users/{uid} {
+      allow read: if request.auth != null &&
+        (request.auth.uid == uid || isAdmin());
+
+      // User can create their own profile on sign-in
+      allow create: if request.auth != null && request.auth.uid == uid;
+
+      // User can update their own doc except the role field
+      allow update: if request.auth != null && request.auth.uid == uid &&
+        !('role' in request.resource.data.diff(resource.data).affectedKeys());
+
+      // Admin can update any user doc (including role)
+      allow update: if isAdmin();
+
+      allow delete: if isAdmin();
+    }
+
+    // -----------------------------------------------------------------------
+    // /trade_proposals/{id}
+    // -----------------------------------------------------------------------
+    match /trade_proposals/{id} {
+      // Admin can read all; viewer can read their own (get + filtered list)
+      allow get: if isAdmin() ||
+        (request.auth != null && request.auth.uid == resource.data.fromUserId);
+      allow list: if isAdmin() ||
+        (request.auth != null && request.auth.uid == resource.data.fromUserId);
+
+      // Any authenticated viewer can submit a proposal
+      allow create: if isViewer();
+
+      // Only admin can update or delete proposals
+      allow update, delete: if isAdmin();
+    }
+
+    // -----------------------------------------------------------------------
+    // /settings/{docId}
+    // -----------------------------------------------------------------------
+    match /settings/{docId} {
+      // Readable by anyone (including anonymous) — needed for isPublicCatalogueEnabled
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // -----------------------------------------------------------------------
+    // /brands/{id}
+    // -----------------------------------------------------------------------
+    match /brands/{id} {
+      allow read: if isViewer();
+      allow write: if isAdmin();
+    }
+
+    // -----------------------------------------------------------------------
+    // /tags/{id}
+    // -----------------------------------------------------------------------
+    match /tags/{id} {
+      allow read: if isViewer();
+      allow write: if isAdmin();
+    }
+  }
+}

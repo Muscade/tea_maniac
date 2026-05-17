@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "627646140696",
+    "project_id": "tea-maniac",
+    "storage_bucket": "tea-maniac.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:627646140696:android:ffe593eaea7d1caacbce6d",
+        "android_client_info": {
+          "package_name": "com.example.tea_maniac"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "627646140696-5s81se2fsmf9ntr08djdqna58mqnqvr8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.tea_maniac",
+            "certificate_hash": "e7acb609a0a93a714728ef3bf2ce686e5c64aab9"
+          }
+        },
+        {
+          "client_id": "627646140696-n7jaf8ufu4ogufeii9d1jo6uqgffhs54.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCvLAuV41y61ev2RJr_hBD5S7slJLq6ZpI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "627646140696-n7jaf8ufu4ogufeii9d1jo6uqgffhs54.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "627646140696-ojo6843r1lo63oiav9uff7lt26v09vgt.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.teaManiac"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

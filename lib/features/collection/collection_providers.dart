@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/tea_bag.dart';
 import '../../services/tea_bag_service.dart';
+import '../auth/auth_providers.dart';
 
 // ---------------------------------------------------------------------------
 // Service instance
@@ -14,6 +15,8 @@ final teaBagServiceProvider = Provider<TeaBagService>((_) => TeaBagService());
 // ---------------------------------------------------------------------------
 
 final collectionStreamProvider = StreamProvider<List<TeaBag>>((ref) {
+  final user = ref.watch(currentUserProvider).value;
+  if (user == null) return const Stream.empty();
   return ref.watch(teaBagServiceProvider).getCollection();
 });
 

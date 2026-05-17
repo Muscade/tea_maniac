@@ -1,16 +1,13 @@
 // Seed script: reads photos/ directory, creates Firestore draft documents,
 // and uploads images to Firebase Storage.
 //
-// Usage (against emulator):
+// Usage (against emulator — starts Auth/Firestore/Storage emulators first):
 //   dart run scripts/seed.dart --emulator
-//
-// Usage (against production — requires GOOGLE_APPLICATION_CREDENTIALS):
-//   dart run scripts/seed.dart
 //
 // Filename convention: Brand_TeaName.jpg or Brand_Series_TeaName.jpg
 // Numeric-only filenames (e.g. 1000130331.jpg) are treated as unnamed drafts.
 //
-// Dependencies (add to pubspec.yaml dev_dependencies if not present):
+// Dependencies (dev_dependencies in pubspec.yaml):
 //   http: any
 
 import 'dart:convert';
@@ -23,19 +20,21 @@ import 'package:http/http.dart' as http;
 // ---------------------------------------------------------------------------
 
 const _photosDir = 'photos';
-const _projectId = 'tea-maniac'; // Firebase project ID
+const _projectId = 'tea-maniac';
+const _storageBucket = '$_projectId.firebasestorage.app';
 
 // Emulator endpoints
+const _authEmulatorBase = 'http://127.0.0.1:9099';
 const _firestoreEmulatorBase =
     'http://127.0.0.1:8080/v1/projects/$_projectId/databases/(default)/documents';
 const _storageEmulatorBase =
-    'http://127.0.0.1:9199/v0/b/$_projectId.appspot.com/o';
+    'http://127.0.0.1:9199/v0/b/$_storageBucket/o';
 
-// Production endpoints (when GOOGLE_APPLICATION_CREDENTIALS is set)
+// Production endpoints
 const _firestoreBase =
     'https://firestore.googleapis.com/v1/projects/$_projectId/databases/(default)/documents';
 const _storageBase =
-    'https://firebasestorage.googleapis.com/v0/b/$_projectId.appspot.com/o';
+    'https://firebasestorage.googleapis.com/v0/b/$_storageBucket/o';
 
 // ---------------------------------------------------------------------------
 // Entry point
@@ -56,6 +55,15 @@ Future<void> main(List<String> args) async {
     exit(1);
   }
 
+  // In emulator mode, authenticate as a seed-admin user so Storage/Firestore
+  // rules pass. Uses Auth Emulator to get a real ID token and Firestore
+  // Emulator admin bypass to create the /admins/{uid} document.
+  String? authToken;
+  if (useEmulator) {
+    print('\nSetting up emulator admin auth...');
+    authToken = await _setupEmulatorAdmin();
+  }
+
   final files = dir
       .listSync()
       .whereType<File>()
@@ -63,7 +71,7 @@ Future<void> main(List<String> args) async {
       .toList()
     ..sort((a, b) => a.path.compareTo(b.path));
 
-  print('Found ${files.length} image files.\n');
+  print('\nFound ${files.length} image files.\n');
 
   int created = 0;
   int failed = 0;
@@ -74,20 +82,20 @@ Future<void> main(List<String> args) async {
     print('  name="${meta.name}", brand="${meta.brand}"');
 
     try {
-      // 1. Upload image to Storage emulator
       final storagePath = 'tea_bags/${meta.docId}/main.jpg';
       final imageUrl = await _uploadImage(
         storageBase: storageBase,
         localFile: file,
         storagePath: storagePath,
         useEmulator: useEmulator,
+        authToken: authToken,
       );
 
-      // 2. Create Firestore document
       await _createTeaBagDocument(
         firestoreBase: firestoreBase,
         meta: meta,
         imageUrl: imageUrl,
+        authToken: authToken,
       );
 
       print('  ✓ created (doc: ${meta.docId})');
@@ -99,6 +107,77 @@ Future<void> main(List<String> args) async {
   }
 
   print('\nDone. Created: $created, Failed: $failed');
+}
+
+// ---------------------------------------------------------------------------
+// Emulator auth setup
+// ---------------------------------------------------------------------------
+
+// Creates a seed-admin user in the Auth Emulator, registers them as admin in
+// Firestore Emulator (using the emulator's rule-bypass header), and returns
+// the ID token to authenticate Storage and Firestore requests.
+Future<String> _setupEmulatorAdmin() async {
+  // 1. Sign up (or sign in if already exists) in Auth Emulator.
+  final signUpUri = Uri.parse(
+    '$_authEmulatorBase/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake-api-key',
+  );
+  var resp = await http.post(
+    signUpUri,
+    headers: {'Content-Type': 'application/json'},
+    body: json.encode({
+      'email': 'seed-admin@local.test',
+      'password': 'seed-password-42',
+      'returnSecureToken': true,
+    }),
+  );
+
+  // If email already registered, sign in instead.
+  if (resp.statusCode != 200) {
+    final signInUri = Uri.parse(
+      '$_authEmulatorBase/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=fake-api-key',
+    );
+    resp = await http.post(
+      signInUri,
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode({
+        'email': 'seed-admin@local.test',
+        'password': 'seed-password-42',
+        'returnSecureToken': true,
+      }),
+    );
+  }
+
+  if (resp.statusCode != 200) {
+    throw Exception('Auth Emulator auth failed (${resp.statusCode}): ${resp.body}');
+  }
+
+  final data = json.decode(resp.body) as Map<String, dynamic>;
+  final uid = data['localId'] as String;
+  final idToken = data['idToken'] as String;
+
+  // 2. Create /admins/{uid} document using Firestore Emulator admin bypass.
+  //    "Authorization: Bearer owner" bypasses security rules in the emulator.
+  final adminUri = Uri.parse(
+    '$_firestoreEmulatorBase/admins?documentId=$uid',
+  );
+  final adminResp = await http.post(
+    adminUri,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer owner',
+    },
+    body: json.encode({
+      'fields': {'role': {'stringValue': 'seed-admin'}},
+    }),
+  );
+
+  if (adminResp.statusCode != 200) {
+    throw Exception('Failed to create admin doc (${adminResp.statusCode}): ${adminResp.body}');
+  }
+
+  print('  uid: $uid');
+  print('  admin doc created\n');
+  return idToken;
 }
 
 // ---------------------------------------------------------------------------
@@ -119,20 +198,13 @@ class _TeaMeta {
   });
 }
 
-// Parses Brand_TeaName.ext → brand="Brand", name="TeaName"
-// Numeric-only stem → brand="", name="Tea #<stem>"
 _TeaMeta _parseMeta(String filePath) {
   final fileName = filePath.split(Platform.pathSeparator).last;
   final stem = fileName.contains('.') ? fileName.split('.').first : fileName;
   final docId = stem.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '-');
 
   if (RegExp(r'^\d+$').hasMatch(stem)) {
-    return _TeaMeta(
-      docId: docId,
-      name: 'Tea #$stem',
-      brand: '',
-      fileName: fileName,
-    );
+    return _TeaMeta(docId: docId, name: 'Tea #$stem', brand: '', fileName: fileName);
   }
 
   final parts = stem.split('_');
@@ -157,16 +229,16 @@ Future<String> _uploadImage({
   required File localFile,
   required String storagePath,
   required bool useEmulator,
+  String? authToken,
 }) async {
   final encodedPath = Uri.encodeComponent(storagePath);
   final uri = Uri.parse('$storageBase/$encodedPath?uploadType=media');
 
   final bytes = await localFile.readAsBytes();
-  final response = await http.post(
-    uri,
-    headers: {'Content-Type': 'image/jpeg'},
-    body: bytes,
-  );
+  final headers = <String, String>{'Content-Type': 'image/jpeg'};
+  if (authToken != null) headers['Authorization'] = 'Bearer $authToken';
+
+  final response = await http.post(uri, headers: headers, body: bytes);
 
   if (response.statusCode != 200) {
     throw HttpException(
@@ -174,7 +246,6 @@ Future<String> _uploadImage({
     );
   }
 
-  // Build download URL
   if (useEmulator) {
     return '$storageBase/$encodedPath?alt=media';
   }
@@ -191,10 +262,14 @@ Future<void> _createTeaBagDocument({
   required String firestoreBase,
   required _TeaMeta meta,
   required String imageUrl,
+  String? authToken,
 }) async {
   final uri = Uri.parse('$firestoreBase/tea_bags?documentId=${meta.docId}');
 
   final now = DateTime.now().toUtc().toIso8601String();
+  final headers = <String, String>{'Content-Type': 'application/json'};
+  if (authToken != null) headers['Authorization'] = 'Bearer $authToken';
+
   final body = json.encode({
     'fields': {
       'name': {'stringValue': meta.name},
@@ -222,11 +297,7 @@ Future<void> _createTeaBagDocument({
     },
   });
 
-  final response = await http.post(
-    uri,
-    headers: {'Content-Type': 'application/json'},
-    body: body,
-  );
+  final response = await http.post(uri, headers: headers, body: body);
 
   if (response.statusCode != 200) {
     throw HttpException(

@@ -11,6 +11,7 @@ class AuthService {
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
+  final GoogleSignIn _googleSignIn = GoogleSignIn();
 
   User? get currentUser => _auth.currentUser;
 
@@ -20,25 +21,30 @@ class AuthService {
       _auth.signInWithEmailAndPassword(email: email, password: password);
 
   Future<UserCredential?> signInWithGoogle() async {
-    // google_sign_in v7: singleton + authenticate()
-    final googleUser = await GoogleSignIn.instance.authenticate();
-    final idToken = googleUser.authentication.idToken;
-    if (idToken == null) return null;
-
-    final credential = GoogleAuthProvider.credential(idToken: idToken);
+    final googleUser = await _googleSignIn.signIn();
+    if (googleUser == null) return null;
+    final googleAuth = await googleUser.authentication;
+    final credential = GoogleAuthProvider.credential(
+      accessToken: googleAuth.accessToken,
+      idToken: googleAuth.idToken,
+    );
     return _auth.signInWithCredential(credential);
   }
 
   Future<void> signOut() async {
     await Future.wait([
       _auth.signOut(),
-      GoogleSignIn.instance.signOut(),
+      _googleSignIn.signOut(),
     ]);
   }
 
   // Admin check: document existence in /admins/{uid} (MVP; Custom Claims in v1.1)
   Future<bool> isAdmin(String uid) async {
-    final doc = await _firestore.doc('admins/$uid').get();
-    return doc.exists;
+    try {
+      final doc = await _firestore.doc('admins/$uid').get();
+      return doc.exists;
+    } on FirebaseException catch (_) {
+      return false;
+    }
   }
 }

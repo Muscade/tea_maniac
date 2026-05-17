@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -41,9 +42,14 @@ class ImagePickerWidget extends StatelessWidget {
                       image: FileImage(imageFile!),
                       fit: BoxFit.cover,
                     )
-                  : null,
+                  : imageUrl != null
+                      ? DecorationImage(
+                          image: CachedNetworkImageProvider(imageUrl!),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
             ),
-            child: imageFile == null
+            child: imageFile == null && imageUrl == null
                 ? Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

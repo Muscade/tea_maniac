@@ -16,7 +16,7 @@ final teaBagServiceProvider = Provider<TeaBagService>((_) => TeaBagService());
 
 final collectionStreamProvider = StreamProvider<List<TeaBag>>((ref) {
   final user = ref.watch(currentUserProvider).value;
-  if (user == null) return const Stream.empty();
+  if (user == null) return Stream.value([]);
   return ref.watch(teaBagServiceProvider).getCollection();
 });
 

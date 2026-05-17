@@ -11,9 +11,17 @@ import '../../shared/widgets/tag_chip.dart';
 import '../auth/auth_providers.dart';
 import '../collection/collection_providers.dart';
 
+// Derives a single tea bag from the live collection stream so that edits
+// are reflected immediately without invalidating a one-shot FutureProvider.
 final teaBagByIdProvider =
-    FutureProvider.family<TeaBag?, String>((ref, id) async {
-  return ref.read(teaBagServiceProvider).getById(id);
+    Provider.family<AsyncValue<TeaBag?>, String>((ref, id) {
+  final collection = ref.watch(collectionStreamProvider);
+  return collection.whenData((items) {
+    for (final t in items) {
+      if (t.id == id) return t;
+    }
+    return null;
+  });
 });
 
 class DetailScreen extends ConsumerWidget {

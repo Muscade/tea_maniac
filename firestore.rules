@@ -46,7 +46,10 @@ service cloud.firestore {
     // /admins/{uid}
     // -----------------------------------------------------------------------
     match /admins/{uid} {
-      allow read: if isAdmin();
+      // Each user can read their OWN admin document to check their role.
+      // Admins can read any admin document.
+      allow read: if request.auth != null &&
+        (request.auth.uid == uid || isAdmin());
       // Write only via Admin SDK / Firebase Console — no client writes allowed
       allow write: if false;
     }

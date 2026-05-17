@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -65,24 +66,39 @@ class _EditScreenLoader extends ConsumerWidget {
 // Router with auth redirect
 // ---------------------------------------------------------------------------
 
-// Public routes that don't require authentication
-const _publicRoutes = {AppRoutes.signIn, AppRoutes.collection};
+// ChangeNotifier that triggers GoRouter to re-evaluate redirect on auth changes.
+class _AuthListenable extends ChangeNotifier {
+  _AuthListenable(ProviderContainer container) {
+    _sub = container.listen<AsyncValue<User?>>(
+      currentUserProvider,
+      (_, __) => notifyListeners(),
+    );
+  }
+
+  late final ProviderSubscription<AsyncValue<User?>> _sub;
+
+  @override
+  void dispose() {
+    _sub.close();
+    super.dispose();
+  }
+}
 
 GoRouter buildRouter(ProviderContainer container) {
   return GoRouter(
     initialLocation: AppRoutes.collection,
+    refreshListenable: _AuthListenable(container),
     redirect: (context, state) {
-      final user =
-          container.read(currentUserProvider).value;
-      final isSignedIn = user != null;
+      final authState = container.read(currentUserProvider);
+
+      // Auth still loading — don't redirect yet.
+      if (authState.isLoading) return null;
+
+      final isSignedIn = authState.value != null;
       final isSignInRoute = state.matchedLocation == AppRoutes.signIn;
 
-      if (!isSignedIn && !_publicRoutes.contains(state.matchedLocation)) {
-        return AppRoutes.signIn;
-      }
-      if (isSignedIn && isSignInRoute) {
-        return AppRoutes.collection;
-      }
+      if (!isSignedIn && !isSignInRoute) return AppRoutes.signIn;
+      if (isSignedIn && isSignInRoute) return AppRoutes.collection;
       return null;
     },
     routes: [

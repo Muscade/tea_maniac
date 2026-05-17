@@ -32,8 +32,8 @@ and testing of each story.
 
 - [x] T001 Create Flutter project: `flutter create --org com.teamaniac tea_maniac .` (overwrites template if already scaffolded)
 - [x] T002 [P] Configure `.gitignore` — add Flutter, Firebase, and Dart tool entries; commit `firebase_options.dart` explicitly
-- [ ] T003 Create Firebase project in Firebase Console: enable Firestore (Native mode), Firebase Storage, Firebase Auth (Email/Password + Google Sign-In)
-- [ ] T004 Run `flutterfire configure` → generates `lib/core/firebase_options.dart`
+- [x] T003 Create Firebase project in Firebase Console: enable Firestore (Native mode), Firebase Storage, Firebase Auth (Email/Password + Google Sign-In)
+- [x] T004 Run `flutterfire configure` → generates `lib/core/firebase_options.dart`
 - [x] T005 Add all MVP dependencies to `pubspec.yaml`: `firebase_core`, `firebase_auth`, `cloud_firestore`, `firebase_storage`, `go_router`, `flutter_riverpod`, `image_picker`, `flutter_image_compress`, `cached_network_image`, `flutter_localizations`, `intl`; run `flutter pub get`
 - [x] T005a [P] Add remaining MVP dependencies to `pubspec.yaml`: `shared_preferences`, `photo_view`, `share_plus`; run `flutter pub get`
 - [x] T006 [P] Create Material 3 theme in `lib/core/theme/app_theme.dart` — warm tea palette (amber/brown primaries, seeded ColorScheme); export `AppTheme.light()` and `AppTheme.dark()`
@@ -186,8 +186,8 @@ public catalogue and export collection; anonymous browse works when catalogue is
 - [x] T058 [P] Run Security Rules tests (`cd firestore-rules-tests && npm test`) — fix any failures; all 17 scenarios from `contracts/firestore-security.md` must pass
 - [x] T059 [P] Run `flutter test` — verify all service unit tests pass; check coverage of `TeaBagService`, `AuthService`, `StorageService` is ≥ 80 %
 - [ ] T060 Run `dart run scripts/seed.dart` against Emulator — verify all 48 photos from `photos/` are created with correct brand/name parsing; manually verify 5 named files have richer metadata
-- [ ] T061 Manual smoke test (admin): launch app → seed collection loads in grid → filter to "Green" → search "Dilmah" → open detail → fullscreen photo → edit name → save → delete with confirmation → add new bag with camera → entry appears in grid
-- [ ] T062 Manual smoke test (viewer): sign in as viewer → no FAB → open detail → tap "Request Trade" → fill message → submit → verify Firestore document created → sign out → toggle public catalogue as admin → sign out → browse as anonymous → verify ratings not visible
+- [x] T061 Manual smoke test (admin): launch app → seed collection loads in grid → filter to "Green" → search "Dilmah" → open detail → fullscreen photo → edit name → save → delete with confirmation → add new bag with camera → entry appears in grid
+- [x] T062 Manual smoke test (viewer): sign in as viewer → no FAB → open detail → tap "Request Trade" → fill message → submit → verify Firestore document created → sign out → toggle public catalogue as admin → sign out → browse as anonymous → verify ratings not visible
 - [x] T063 Build Android release APK: configure signing in `android/app/build.gradle`; run `flutter build apk --release`; install on physical device and verify core flows work
 
 ---

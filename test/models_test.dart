@@ -110,12 +110,13 @@ void main() {
         targetTeaBagId: 'bag-001',
         targetTeaBagName: 'Earl Grey',
         message: 'Want to trade?',
-        status: 'pending',
+        status: TradeProposalStatus.pending,
+        readByAdmin: false,
         createdAt: DateTime(2024, 6, 1),
       );
       expect(p.fromUserId, 'uid-viewer');
       expect(p.targetTeaBagName, 'Earl Grey');
-      expect(p.status, 'pending');
+      expect(p.status, TradeProposalStatus.pending);
     });
   });
 }

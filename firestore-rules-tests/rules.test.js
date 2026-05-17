@@ -202,3 +202,63 @@ describe('/settings', () => {
     await assertSucceeds(db.doc('settings/global').get());
   });
 });
+
+// ---------------------------------------------------------------------------
+// /brands
+// ---------------------------------------------------------------------------
+describe('/brands', () => {
+  it('Admin reads /brands — ALLOW', async () => {
+    const db = testEnv.authenticatedContext(ADMIN_UID).firestore();
+    await assertSucceeds(db.collection('brands').get());
+  });
+
+  it('Admin writes /brands — ALLOW', async () => {
+    const db = testEnv.authenticatedContext(ADMIN_UID).firestore();
+    await assertSucceeds(db.collection('brands').add({ name: 'Twinings' }));
+  });
+
+  it('Viewer reads /brands — ALLOW', async () => {
+    const db = testEnv.authenticatedContext(VIEWER_UID).firestore();
+    await assertSucceeds(db.collection('brands').get());
+  });
+
+  it('Viewer writes /brands — DENY', async () => {
+    const db = testEnv.authenticatedContext(VIEWER_UID).firestore();
+    await assertFails(db.collection('brands').add({ name: 'Sneaky' }));
+  });
+
+  it('Anonymous reads /brands — DENY', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+    await assertFails(db.collection('brands').get());
+  });
+});
+
+// ---------------------------------------------------------------------------
+// /tags
+// ---------------------------------------------------------------------------
+describe('/tags', () => {
+  it('Admin reads /tags — ALLOW', async () => {
+    const db = testEnv.authenticatedContext(ADMIN_UID).firestore();
+    await assertSucceeds(db.collection('tags').get());
+  });
+
+  it('Admin writes /tags — ALLOW', async () => {
+    const db = testEnv.authenticatedContext(ADMIN_UID).firestore();
+    await assertSucceeds(db.collection('tags').add({ name: 'organic' }));
+  });
+
+  it('Viewer reads /tags — ALLOW', async () => {
+    const db = testEnv.authenticatedContext(VIEWER_UID).firestore();
+    await assertSucceeds(db.collection('tags').get());
+  });
+
+  it('Viewer writes /tags — DENY', async () => {
+    const db = testEnv.authenticatedContext(VIEWER_UID).firestore();
+    await assertFails(db.collection('tags').add({ name: 'sneaky' }));
+  });
+
+  it('Anonymous reads /tags — DENY', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+    await assertFails(db.collection('tags').get());
+  });
+});

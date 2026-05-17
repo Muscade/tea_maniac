@@ -133,6 +133,12 @@ Future<void> main(List<String> args) async {
   }
 
   print('\nDone. Created: $created, Failed: $failed');
+
+  print('\nSeeding reference data (brands and tags)...');
+  await _seedReferenceData(
+    firestoreBase: firestoreBase,
+    authToken: authToken,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -304,6 +310,108 @@ Future<String> _uploadImage({
   final data = json.decode(response.body) as Map<String, dynamic>;
   final token = (data['downloadTokens'] as String).split(',').first;
   return '$storageBase/$encodedPath?alt=media&token=$token';
+}
+
+// ---------------------------------------------------------------------------
+// Reference data seeding (brands + tags)
+// ---------------------------------------------------------------------------
+
+const _seedBrands = [
+  'Dilmah',
+  'Twinings',
+  'Ahmad Tea',
+  'Lipton',
+  'Basilur',
+  'Greenfield',
+];
+
+const _seedTags = [
+  'black',
+  'green',
+  'herbal',
+  'oolong',
+  'rooibos',
+  'white',
+  'organic',
+  'loose',
+];
+
+Future<void> _seedReferenceData({
+  required String firestoreBase,
+  String? authToken,
+}) async {
+  final headers = <String, String>{'Content-Type': 'application/json'};
+  if (authToken != null) headers['Authorization'] = 'Bearer $authToken';
+
+  // Fetch existing brands
+  final brandsResp = await http.get(
+    Uri.parse('$firestoreBase/brands'),
+    headers: headers,
+  );
+  final existingBrandNames = <String>{};
+  if (brandsResp.statusCode == 200) {
+    final body = json.decode(brandsResp.body) as Map<String, dynamic>;
+    final docs = (body['documents'] as List<dynamic>?) ?? [];
+    for (final doc in docs) {
+      final name = (doc as Map<String, dynamic>)['fields']?['name']
+          ?['stringValue'] as String?;
+      if (name != null) existingBrandNames.add(name);
+    }
+  }
+
+  for (final brandName in _seedBrands) {
+    if (existingBrandNames.contains(brandName)) {
+      print('  brand "$brandName" already exists — skipping');
+      continue;
+    }
+    final resp = await http.post(
+      Uri.parse('$firestoreBase/brands'),
+      headers: headers,
+      body: json.encode({
+        'fields': {'name': <String, dynamic>{'stringValue': brandName}},
+      }),
+    );
+    if (resp.statusCode == 200) {
+      print('  ✓ brand "$brandName" created');
+    } else {
+      stderr.writeln('  ✗ brand "$brandName" failed (${resp.statusCode}): ${resp.body}');
+    }
+  }
+
+  // Fetch existing tags
+  final tagsResp = await http.get(
+    Uri.parse('$firestoreBase/tags'),
+    headers: headers,
+  );
+  final existingTagNames = <String>{};
+  if (tagsResp.statusCode == 200) {
+    final body = json.decode(tagsResp.body) as Map<String, dynamic>;
+    final docs = (body['documents'] as List<dynamic>?) ?? [];
+    for (final doc in docs) {
+      final name = (doc as Map<String, dynamic>)['fields']?['name']
+          ?['stringValue'] as String?;
+      if (name != null) existingTagNames.add(name);
+    }
+  }
+
+  for (final tagName in _seedTags) {
+    if (existingTagNames.contains(tagName)) {
+      print('  tag "$tagName" already exists — skipping');
+      continue;
+    }
+    final resp = await http.post(
+      Uri.parse('$firestoreBase/tags'),
+      headers: headers,
+      body: json.encode({
+        'fields': {'name': <String, dynamic>{'stringValue': tagName}},
+      }),
+    );
+    if (resp.statusCode == 200) {
+      print('  ✓ tag "$tagName" created');
+    } else {
+      stderr.writeln('  ✗ tag "$tagName" failed (${resp.statusCode}): ${resp.body}');
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------

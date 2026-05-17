@@ -1,15 +1,16 @@
 ---
-description: "MVP task list — Tea Bag Collection Manager (Android, Sprints 1–3)"
+description: "Task list — Tea Bag Collection Manager (MVP Sprints 1–3 + v1 Sprint 4)"
 ---
 
-# Tasks: Tea Bag Collection Manager — MVP
+# Tasks: Tea Bag Collection Manager — MVP + v1
 
 **Input**: Design documents from `specs/001-tea-collection-app/`
 
 **Prerequisites**: plan.md ✅ spec.md ✅ research.md ✅ data-model.md ✅ contracts/ ✅
 
-**Scope**: MVP only (Sprints 1–3, Android). US4 (LLM Search) deferred to v1.1.
-See plan.md for v1 / v1.1 / v2 phases.
+**Scope**: MVP (Sprints 1–3, Android) + v1 (Sprint 4: AI autofill, trade inbox, user management,
+reference data). US4 (LLM Search) and iOS/Web deferred to v1.1+.
+See plan.md for v1.1 / v2 phases.
 
 **Tests**: Security Rules tests (T013) are mandatory per the constitution.
 Flutter service unit tests are included for the domain-critical services.
@@ -259,3 +260,184 @@ public catalogue and export collection; anonymous browse works when catalogue is
 - Each phase checkpoint is independently demonstrable
 - Commit after each task or logical group
 - Run `flutter analyze` after each session; do not accumulate warnings
+
+---
+
+---
+
+# v1 — Sprint 4: AI Autofill + Trade Inbox + User Management + Reference Data
+
+**Prerequisites**: All MVP tasks (T001–T065) complete ✅
+
+**New dependencies added in v1**:
+- Flutter: `cloud_functions` package
+- Cloud Functions: `firebase-functions` v2, `firebase-admin`, `@anthropic-ai/sdk` (Node.js 20, TypeScript)
+
+---
+
+## Phase 8: Cloud Functions Setup
+
+**Purpose**: Initialize the `functions/` directory, wire Cloud Functions into Firebase config, and add
+the Flutter `cloud_functions` package. Precondition for all v1 features.
+
+- [x] T066 Initialize `functions/` Cloud Functions project: `cd functions && npm init -y`; set `"main": "lib/index.js"` and `"engines": {"node": "20"}` in `package.json`; install runtime deps `npm i firebase-admin firebase-functions @anthropic-ai/sdk`; install dev deps `npm i -D typescript @types/node ts-jest jest @types/jest`; create `functions/tsconfig.json` (target ES2020, module commonjs, outDir lib, rootDir src, strict true); create `functions/src/index.ts` with an empty export; add `"build": "tsc"` and `"test": "jest"` scripts; verify `npm run build` succeeds
+- [x] T067 [P] Add `cloud_functions: ^4.x` to `pubspec.yaml`; run `flutter pub get`; verify `flutter analyze` still zero warnings
+- [x] T068 [P] Update `firebase.json` — add `"functions": {"source": "functions"}` section; add `"functions"` emulator entry on port 5001 in the `emulators` block; update `.github/workflows/flutter-ci.yml` to include `npm run build` in `functions/` before `firebase emulators:start --only firestore,storage,auth,functions`
+- [x] T069 [P] Document `ANTHROPIC_API_KEY` secret setup in `specs/001-tea-collection-app/quickstart.md` §8 (already exists as placeholder) — add: (1) `firebase functions:secrets:set ANTHROPIC_API_KEY` command; (2) local emulator `.env.local` file at `functions/.env.local` with `ANTHROPIC_API_KEY=<test-key-for-emulator>` (add to `.gitignore`); update `firebase.json` functions config to declare `"secretEnvironmentVariables": [{"key": "ANTHROPIC_API_KEY"}]`
+
+**Checkpoint**: `npm run build` passes in `functions/`; `firebase emulators:start --only firestore,storage,auth,functions` starts all four emulators without error; Flutter app still compiles.
+
+---
+
+## Phase 9: Foundational — Shared Cloud Functions Code
+
+**Purpose**: Common types, Firebase Admin init, auth helper, and Flutter FunctionsService that all
+v1 user story phases depend on.
+
+**⚠ CRITICAL**: Complete before Phase 10+.
+
+- [x] T070 Create shared TypeScript types in `functions/src/types.ts` — export interfaces: `AutoFillRequest { photoBase64: string; locale: "ru" | "en" }`, `AutoFillResponse { name: string | null; brand: string | null; teaType: string | null; country: string | null; tags: string[]; notes: string | null; confidence: "high" | "medium" | "low" }`, `SetRoleRequest { targetUid: string; role: "admin" | "viewer" }`; export type `FunctionsError = { code: string; message: string }`
+- [x] T071 [P] Create Firebase Admin initializer in `functions/src/utils/firebase_admin.ts` — call `admin.initializeApp()` once; export `const db = admin.firestore()` and `const auth = admin.auth()`; import and re-export in `functions/src/index.ts` to ensure initialization runs at cold start
+- [x] T072 [P] Create auth helper in `functions/src/utils/auth_helpers.ts` — export `async function requireAdmin(uid: string | undefined): Promise<void>` — if `uid` is undefined throws `new HttpsError("unauthenticated", "Authentication required")`; queries `db.collection("admins").doc(uid).get()` — if document does not exist throws `new HttpsError("permission-denied", "Admin access required")`
+- [x] T073 [P] Create `FunctionsService` in `lib/services/functions_service.dart` — initialize `FirebaseFunctions.instance` (pointing to emulator when `AppConfig.useEmulator`); expose `Future<AutoFillResult?> callAutoFill({ required String photoBase64, required String locale })` — calls `llmAutoFill` callable with 5 s client timeout via `Future.any`; returns `null` on timeout (caller shows fallback); rethrows `FirebaseFunctionsException` for other errors; expose `Future<void> callSetUserRole({ required String targetUid, required String role })` — calls `setUserRole` callable
+- [x] T074 [P] Create `AutoFillResult` model in `lib/models/auto_fill_result.dart` — fields: `name` (String?), `brand` (String?), `teaType` (String?), `country` (String?), `tags` (List<String>), `notes` (String?), `confidence` (AutoFillConfidence enum: high/medium/low); `factory AutoFillResult.fromJson(Map<String, dynamic> json)` with null-safe parsing; `copyWith`
+
+**Checkpoint**: `functions/src/index.ts` compiles; `FunctionsService` compiles in Flutter; `flutter analyze` zero warnings.
+
+---
+
+## Phase 10: User Story 2 — AI Autofill (Priority: P2) 🎯 v1 Core
+
+**Goal**: Admin selects a photo on the Add screen and taps "Fill with AI"; the `llmAutoFill` Cloud
+Function (`claude-haiku-4-5-20251001`) analyses the image and returns suggested brand, name, type,
+country, tags, and notes as pre-populated editable fields. A 5 s client-side timeout shows a manual
+fallback snackbar.
+
+**Independent Test**: On the Add screen, select a real tea bag photo → tap "Fill with AI" → verify
+fields are pre-populated from Claude's response → edit one field → save → verify entry appears in
+grid. Then: mock function to delay >5 s → verify timeout snackbar is shown and form is still
+fully editable.
+
+### Implementation for User Story 2
+
+- [x] T075 [US2] Implement `llmAutoFill` HTTPS Callable in `functions/src/llm/autofill.ts` — `export const llmAutoFill = onCall({ secrets: ["ANTHROPIC_API_KEY"] }, async (request) => { await requireAdmin(request.auth?.uid); const { photoBase64, locale } = request.data as AutoFillRequest; if (!photoBase64) throw new HttpsError("invalid-argument", "photoBase64 required"); const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }); const ac = new AbortController(); const timer = setTimeout(() => ac.abort(), 8000); try { const msg = await client.messages.create({ model: "claude-haiku-4-5-20251001", max_tokens: 512, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: photoBase64 } }, { type: "text", text: "Analyse this tea bag packaging. Reply ONLY with valid JSON (no markdown): {\"name\": string|null, \"brand\": string|null, \"teaType\": \"black\"|\"green\"|\"white\"|\"oolong\"|\"pu_erh\"|\"herbal\"|\"fruit\"|\"rooibos\"|\"other\"|null, \"country\": string|null, \"tags\": string[], \"notes\": string|null, \"confidence\": \"high\"|\"medium\"|\"low\"}. Language for text values: " + locale }] }] }, { signal: ac.signal }); clearTimeout(timer); const json = JSON.parse((msg.content[0] as { text: string }).text); return json as AutoFillResponse; } catch (e: unknown) { if ((e as Error).name === "AbortError") throw new HttpsError("deadline-exceeded", "Analysis timed out"); throw new HttpsError("internal", String(e)); } })` — export `llmAutoFill` in `functions/src/index.ts`
+- [x] T076 [P] [US2] Write Jest unit test for `llmAutoFill` in `functions/src/llm/autofill.test.ts` — mock `@anthropic-ai/sdk` (`jest.mock`) and `../utils/auth_helpers`; test: (a) undefined auth uid → `unauthenticated` error; (b) non-admin uid → `permission-denied` error; (c) missing `photoBase64` → `invalid-argument` error; (d) valid admin + photo → returns parsed `AutoFillResponse` object; (e) Anthropic abort → `deadline-exceeded` error; run `npm test` in `functions/` and verify all 5 pass
+- [x] T077 [US2] Wire AI autofill into `AddEditScreen` in `lib/features/add_edit/add_edit_screen.dart` — add `bool _isAutoFilling = false` state; add `_autoFill()` async method: convert selected `File` to base64, call `FunctionsService.callAutoFill()`, on `AutoFillResult` response populate all matching controllers and `setState`, on `null` (timeout) show `ScaffoldMessenger` snackbar with `l10n.aiAutofillTimeout`; on `FirebaseFunctionsException` with `UNAVAILABLE` code show `l10n.aiAutofillOffline`; on other exception show `l10n.aiAutofillError`; always `setState(() => _isAutoFilling = false)`; add `FilledButton.icon(icon: Icon(Icons.auto_awesome), label: Text(l10n.aiAutofillButton))` below `ImagePickerWidget` — visible when `_selectedFile != null && isAdmin && !_isAutoFilling`; show `LinearProgressIndicator` when `_isAutoFilling`
+- [x] T078 [P] [US2] Add ARB strings in `lib/core/l10n/app_ru.arb` and `app_en.arb`: `aiAutofillButton` ("Fill with AI" / "Заполнить с AI"), `aiAnalysing` ("Analysing…" / "Анализирую…"), `aiAutofillSuccess` ("Fields pre-filled — review and edit" / "Поля заполнены — проверьте и отредактируйте"), `aiAutofillTimeout` ("AI timed out — please fill in manually" / "AI не ответил — заполните вручную"), `aiAutofillOffline` ("AI requires connectivity" / "AI требует подключения к сети"), `aiAutofillError` ("AI error — please fill in manually" / "Ошибка AI — заполните вручную"); re-run `flutter gen-l10n`
+
+**Checkpoint**: Admin can add a tea bag, select photo, tap "Fill with AI" → fields auto-populated and editable; 5 s timeout toast shown; offline error message shown when no connectivity.
+
+---
+
+## Phase 11: User Story 5 — Trade Proposal Inbox + User Management (Priority: P5)
+
+**Goal**: Admin sees an unread-proposal badge on the CollectionScreen, opens `ProposalsListScreen`
+to review proposals with colour-coded status, can update status and add an admin reply. Admin can
+also manage user roles from a new `UserManagementScreen`.
+
+**Independent Test**: Sign in as viewer → submit trade proposal → sign in as admin → verify unread
+badge shows "1" → open proposals list → update status to "Accepted", enter reply → sign in as viewer
+→ verify status shows "Accepted" and reply is visible. In admin Settings → User Management →
+promote a viewer account → sign in as that account → verify admin FAB visible.
+
+### Implementation for User Story 5
+
+- [x] T079 [US5] Implement `onTradeProposal` Firestore trigger in `functions/src/triggers/on_trade_proposal.ts` — `export const onTradeProposal = onDocumentCreated("/trade_proposals/{proposalId}", async (event) => { const adminsSnap = await db.collection("admins").get(); const updates = adminsSnap.docs.map(doc => db.collection("users").doc(doc.id).set({ unreadProposalCount: FieldValue.increment(1) }, { merge: true }) ); await Promise.all(updates); })` — import `FieldValue` from `firebase-admin/firestore`; export in `functions/src/index.ts`
+- [x] T080 [P] [US5] Update `TradeProposal` model in `lib/models/trade_proposal.dart` — add `adminReply` (String?), `status` (TradeProposalStatus enum: pending/accepted/declined/counterOffered), `readByAdmin` (bool, default false), `updatedAt` (DateTime?); update `fromJson` (parse `status` string to enum with fallback to pending, parse `updatedAt` Timestamp to DateTime); update `toJson` (serialize enum as string)
+- [x] T081 [US5] Implement `setUserRole` HTTPS Callable in `functions/src/auth/set_role.ts` — `export const setUserRole = onCall(async (request) => { await requireAdmin(request.auth?.uid); const { targetUid, role } = request.data as SetRoleRequest; const user = await auth.getUser(targetUid); if (role === "admin") { await db.collection("admins").doc(targetUid).set({ uid: targetUid, email: user.email ?? "", createdAt: Timestamp.now() }); } else { await db.collection("admins").doc(targetUid).delete(); } return { success: true }; })` — export in `functions/src/index.ts`
+- [x] T082 [US5] Upgrade `ProposalsListScreen` in `lib/features/trade/proposals_list_screen.dart` — convert to `StreamBuilder<List<TradeProposal>>` from Firestore `/trade_proposals` ordered by `createdAt desc`; each `ListTile` shows sender name, target tea name, date, and status badge (`Container` with coloured background: pending=amber, accepted=green, declined=red, counterOffered=blue); trailing `IconButton(icon: Icon(Icons.edit))` opens `showDialog` with `DropdownButton<TradeProposalStatus>` and `TextField` for admin reply (max 500 chars); on "Save" calls `TradeProposalService.updateStatus()`; on tile open calls `TradeProposalService.markRead()` to set `readByAdmin: true`; show existing `adminReply` text in a `Text` widget below message
+- [x] T083 [P] [US5] Add `TradeProposalService.updateStatus(String proposalId, TradeProposalStatus status, {String? adminReply})` and `TradeProposalService.markRead(String proposalId)` in `lib/services/trade_proposal_service.dart` — `updateStatus` writes `{ status: status.name, adminReply, readByAdmin: true, updatedAt: Timestamp.now() }` with merge; `markRead` writes `{ readByAdmin: true }` with merge
+- [x] T084 [P] [US5] Create `AppUser` model in `lib/models/app_user.dart` — fields: `id` (String), `email` (String), `displayName` (String), `role` (String), `isActive` (bool), `unreadProposalCount` (int, default 0); `fromJson`/`toJson`
+- [x] T085 [P] [US5] Create `UserService` in `lib/services/user_service.dart` — `Stream<List<AppUser>> getAll()` from `/users` collection ordered by `email`; `Future<void> resetUnreadProposals(String uid)` writes `{ unreadProposalCount: 0 }` to `/users/{uid}` with merge; expose `unreadProposalCountProvider` as `StreamProvider<int>` reading `/users/{currentUid}.unreadProposalCount`
+- [x] T086 [US5] Add unread proposal badge to `CollectionScreen` in `lib/features/collection/collection_screen.dart` — create `unreadProposalCountProvider` (StreamProvider watching `UserService` stream for current user's `unreadProposalCount`); wrap the existing proposals `IconButton` in `Badge(label: Text(count.toString()), isLabelVisible: count > 0, child: IconButton(...))`; on `ProposalsListScreen` navigate call `UserService.resetUnreadProposals(currentUid)` after returning
+- [x] T087 [US5] Create `UserManagementScreen` in `lib/features/settings/user_management_screen.dart` — admin-only; `StreamBuilder<List<AppUser>>` from `UserService.getAll()`; each `ListTile` shows `displayName`, `email`, and role `Chip` (admin=purple, viewer=teal); trailing `TextButton`: "Grant Admin" (visible if role != admin) / "Revoke Admin" (visible if role == admin, disabled if uid == currentUserUid); on tap calls `FunctionsService.callSetUserRole()` with loading state; success snackbar; navigate from `SettingsScreen`
+- [x] T088 [P] [US5] Add GoRouter route `/settings/users` for `UserManagementScreen` in `lib/core/router/router.dart`; add "User Management" `ListTile` in `SettingsScreen` admin section (wrapped in `Consumer` checking `isAdminProvider`)
+- [x] T089 [P] [US5] Add ARB strings: `userManagement`, `grantAdmin`, `revokeAdmin`, `unreadProposals`, `proposalStatusPending`, `proposalStatusAccepted`, `proposalStatusDeclined`, `proposalStatusCounterOffered`, `updateProposalStatus`, `adminReplyLabel`, `adminReplyHint`, `proposalUpdated`; re-run `flutter gen-l10n`
+
+**Checkpoint**: Admin sees unread badge; proposal list shows coloured status badges; admin can update status + add reply; viewer sees updated status; user management screen shows all users and allows role changes.
+
+---
+
+## Phase 12: User Story 3 — Reference Data CRUD (Priority: P3)
+
+**Goal**: Admin manages brands and tags as Firestore collections; brand autocomplete in `AddEditScreen`
+draws from `/brands`; deletion is blocked (with usage count) when entries are in use.
+
+**Independent Test**: Admin opens Settings → Reference Data → adds brand "Oolong Masters" → navigates
+to Add form → types "Oo" in brand field → verifies "Oolong Masters" appears in autocomplete → saves
+tea bag with that brand → returns to Reference Data → tries to delete "Oolong Masters" → verifies
+warning "1 tea bag uses this brand".
+
+### Implementation for User Story 3
+
+- [x] T090 [P] [US3] Create `Brand` model in `lib/models/brand.dart` — fields: `id` (String), `name` (String), `country` (String?), `website` (String?), `notes` (String?); `fromJson`/`toJson`/`copyWith`; create `Tag` model in `lib/models/tag.dart` — fields: `id` (String), `name` (String), `colorHex` (String?); `fromJson`/`toJson`/`copyWith`
+- [x] T091 [P] [US3] Create `BrandService` in `lib/services/brand_service.dart` — `Stream<List<Brand>> getAll()` from `/brands` ordered by `name`; `Future<Brand> add(Brand b)` writes to `/brands` auto-id; `Future<void> update(Brand b)`; `Future<void> delete(String id)` — first fetches all `tea_bags` and counts where `brand == b.name` (case-insensitive); if count > 0 throws `BrandInUseException(int count)` defined in same file; otherwise deletes the document
+- [x] T092 [P] [US3] Create `TagService` in `lib/services/tag_service.dart` — same CRUD pattern as `BrandService`; `delete` checks `/tea_bags` where `tags array-contains tag.name`; throws `TagInUseException(int count)` if count > 0
+- [x] T093 [US3] Create reference data providers in `lib/features/settings/reference_providers.dart` — `brandsProvider` (StreamProvider<List<Brand>> wrapping `BrandService.getAll()`); `tagsProvider` (StreamProvider<List<Tag>> wrapping `TagService.getAll()`)
+- [x] T094 [US3] Create `ReferenceDataScreen` in `lib/features/settings/reference_data_screen.dart` — admin-only; `DefaultTabController(length: 2)` with tabs "Brands" and "Tags"; **Brands tab**: `ListView` from `brandsProvider`; each tile shows `name` and optional `country`; tap → `showDialog` for edit (name, country, website, notes `TextField`s); swipe-to-dismiss → `showDialog` for confirm → calls `BrandService.delete()` → on `BrandInUseException` shows error snackbar "Used by {count} tea bags — cannot delete"; FAB → add dialog; **Tags tab**: same pattern with name + optional color indicator; uses `TagService`
+- [x] T095 [P] [US3] Update `AddEditScreen` brand field in `lib/features/add_edit/add_edit_screen.dart` — replace `TextField` with `Autocomplete<Brand>`: `optionsBuilder: (v) => (ref.read(brandsProvider).value ?? []).where((b) => b.name.toLowerCase().contains(v.text.toLowerCase()))`; `displayStringForOption: (b) => b.name`; `onSelected: (b) => _brandController.text = b.name`; free-text entry still allowed (no autocomplete match → typed text used as-is)
+- [x] T096 [P] [US3] Update Firestore Security Rules in `firestore.rules` — add rules for `/brands/{id}` (read: `isViewer()`, write: `isAdmin()`) and `/tags/{id}` (read: `isViewer()`, write: `isAdmin()`)
+- [x] T097 [P] [US3] Add Firestore Security Rules tests for `/brands` and `/tags` in `firestore-rules-tests/rules.test.js` — add test cases: admin read `/brands` ✅; admin write `/brands` ✅; viewer read `/brands` ✅; viewer write `/brands` ❌; anonymous read `/brands` ❌; same 5 scenarios for `/tags`; run `npm test` and verify all pass
+- [x] T098 [P] [US3] Seed initial brands and tags in `scripts/seed.dart` — in production mode, write seed brands (`Dilmah`, `Twinings`, `Ahmad Tea`, `Lipton`, `Basilur`, `Greenfield`) and seed tags (`black`, `green`, `herbal`, `oolong`, `rooibos`, `white`, `organic`, `loose`) to Firestore `/brands` and `/tags` collections (skip if document with same name already exists)
+- [x] T099 [P] [US3] Add GoRouter route `/settings/reference` for `ReferenceDataScreen`; add "Reference Data" `ListTile` in `SettingsScreen` admin section (below "User Management")
+- [x] T100 [P] [US3] Add ARB strings: `referenceData`, `brandsTab`, `tagsTab`, `addBrand`, `editBrand`, `deleteBrand`, `brandInUse` (with placeholder for count), `addTag`, `editTag`, `deleteTag`, `tagInUse` (with placeholder for count), `brandName`, `brandCountry`, `brandWebsite`, `tagName`, `tagColor`; re-run `flutter gen-l10n`
+
+**Checkpoint**: Admin can add/edit/delete brands and tags from Settings; brand autocomplete on Add form; deletion blocked with usage count; Security Rules tests all pass.
+
+---
+
+## Phase 13: Polish & Deploy (v1)
+
+**Purpose**: Quality gates, Cloud Functions deployment, v1 release build.
+
+- [x] T101 Run `flutter analyze` — fix all v1 code additions to zero errors and zero warnings (constitutional gate I)
+- [x] T102 [P] Run `flutter test` — all widget + unit tests pass; coverage of `TeaBagService`, `AuthService`, `StorageService`, `FunctionsService` is ≥ 80 %
+- [x] T103 [P] Run `npm run build` in `functions/` — TypeScript compiles without errors
+- [x] T104 [P] Run `npm test` in `functions/` — all Cloud Function unit tests pass (llmAutoFill test suite from T076)
+- [x] T105 [P] Run Security Rules tests (`cd firestore-rules-tests && npm test`) — all original 17 scenarios + 10 new `/brands` and `/tags` scenarios pass
+- [ ] T106 Manual smoke — AI autofill (admin): Add screen → select photo → tap "Fill with AI" → verify fields pre-populated → edit one field → save → verify entry in grid with AI-suggested data
+- [ ] T107 [P] Manual smoke — trade inbox (admin + viewer): Viewer submits proposal → admin sees unread badge (count 1) → opens ProposalsListScreen → updates status "Accepted" + enters reply → verify badge resets to 0 → sign in as viewer → open `TradeProposalScreen` own proposals → verify "Accepted" status and reply visible
+- [ ] T108 [P] Manual smoke — user management: Admin opens Settings → User Management → promotes test viewer account → signs out → signs in as that account → verifies admin FAB visible in CollectionScreen
+- [ ] T109 [P] Manual smoke — reference data: Admin adds brand "Test Brand" → verifies autocomplete on Add screen → creates tea bag with "Test Brand" → tries to delete "Test Brand" → verifies warning with count; adds tag "specialty" → verifies available in tag suggestions
+- [ ] T110 [P] Deploy Cloud Functions: `npm run build` in `functions/`; `firebase deploy --only functions`; verify `llmAutoFill`, `setUserRole`, `onTradeProposal` appear in Firebase Console; test `llmAutoFill` via console with a sample base64 JPEG; verify `ANTHROPIC_API_KEY` secret is bound correctly
+
+---
+
+## v1 Dependencies & Execution Order
+
+### Phase Dependencies (v1)
+
+- **Cloud Functions Setup (Phase 8)**: Depends on all MVP phases complete — start immediately after MVP
+- **Foundational CF (Phase 9)**: Depends on Phase 8 completion — BLOCKS all v1 user story phases
+- **US2 AI Autofill (Phase 10)**: Depends on Phase 9 — no dependency on Phase 11/12
+- **US5 Trade + Users (Phase 11)**: Depends on Phase 9 — can run in parallel with Phase 10
+- **US3 Reference Data (Phase 12)**: Depends on Phase 9 — can run in parallel with Phase 10/11
+- **Polish (Phase 13)**: Depends on all desired v1 phases complete
+
+### Parallel Opportunities (v1)
+
+- T067, T068, T069 (setup) parallel after T066
+- T071, T072, T073, T074 (foundational) parallel after T070
+- T076, T077, T078 parallel within US2 after T075
+- T080, T083, T084, T085, T088, T089 parallel within US5 after T079
+- T090, T091, T092 parallel within US3 (models + services)
+- Phase 10, 11, 12 can run in parallel once Phase 9 is complete
+
+---
+
+## v1 Implementation Strategy
+
+### Sprint 4 — v1 Delivery
+
+1. Complete Phase 8: Cloud Functions Setup
+2. Complete Phase 9: Foundational CF — **STOP until complete**
+3. Complete Phase 10: US2 AI Autofill
+4. **VALIDATE**: AI autofill works end-to-end against emulator; timeout handled gracefully
+5. Complete Phase 11: US5 Trade Inbox + User Management
+6. Complete Phase 12: US3 Reference Data CRUD
+7. Complete Phase 13: Polish & Deploy
+8. **RELEASE**: v1 Cloud Functions deployed; Android APK updated
+
+
+
+

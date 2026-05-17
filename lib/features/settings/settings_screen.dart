@@ -128,6 +128,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AppRoutes.proposals),
             ),
+            ListTile(
+              title: const Text('Управление пользователями'),
+              leading: const Icon(Icons.manage_accounts),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.userManagement),
+            ),
+            ListTile(
+              title: const Text('Справочники'),
+              leading: const Icon(Icons.library_books_outlined),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.referenceData),
+            ),
             const Divider(),
             ListTile(
               title: const Text('Экспорт в JSON'),

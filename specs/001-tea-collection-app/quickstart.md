@@ -135,22 +135,59 @@ No Cloud Functions tests in MVP (no functions deployed).
 
 ---
 
-## 8. Post-MVP Setup (v1 — AI Autofill)
+## 8. v1 Setup (Cloud Functions + AI Autofill)
 
-When adding Cloud Functions in Sprint 4:
+### 8a. Install Cloud Functions dependencies
 
 ```bash
-# Install Node dependencies
-cd functions && npm install && npm run build && cd ..
+cd functions
+npm install
+npm run build
+cd ..
+```
 
-# Set Anthropic API key
+### 8b. Set the Anthropic API key (production)
+
+```bash
 firebase functions:secrets:set ANTHROPIC_API_KEY
+```
 
-# Start emulator with functions
+Enter your key when prompted. It is stored in Firebase Secret Manager and never
+committed to source control.
+
+### 8c. Local emulator — API key
+
+Create `functions/.env.local` (this file is git-ignored):
+
+```
+ANTHROPIC_API_KEY=<your-anthropic-key-for-local-testing>
+```
+
+The emulator reads this file automatically when starting functions locally.
+
+### 8d. Start emulator with functions
+
+```bash
 firebase emulators:start --only firestore,storage,auth,functions
 ```
 
-Add `cloud_functions` package to `pubspec.yaml` at this point.
+Functions emulator UI available at `http://localhost:4000`.
+Functions served at `http://localhost:5001`.
+
+### 8e. Run Cloud Functions tests
+
+```bash
+cd functions
+npm test
+cd ..
+```
+
+### 8f. Deploy Cloud Functions
+
+```bash
+cd functions && npm run build && cd ..
+firebase deploy --only functions
+```
 
 ---
 

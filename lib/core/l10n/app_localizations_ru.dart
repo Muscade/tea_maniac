@@ -120,7 +120,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get offlinePhotoWarning => 'Загрузка фото требует подключения';
 
   @override
-  String get aiAutofillButton => 'Заполнить с AI (скоро)';
+  String get aiAutofillButton => 'Заполнить с AI';
 
   @override
   String get deleteConfirmTitle => 'Удалить пакетик?';
@@ -172,4 +172,107 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get exportCollection => 'Экспорт коллекции';
+
+  @override
+  String get aiAnalysing => 'Анализирую…';
+
+  @override
+  String get aiAutofillSuccess => 'Поля заполнены — проверьте и отредактируйте';
+
+  @override
+  String get aiAutofillTimeout => 'AI не ответил — заполните вручную';
+
+  @override
+  String get aiAutofillOffline => 'AI требует подключения к сети';
+
+  @override
+  String get aiAutofillError => 'Ошибка AI — заполните вручную';
+
+  @override
+  String get userManagement => 'Управление пользователями';
+
+  @override
+  String get grantAdmin => 'Назначить администратором';
+
+  @override
+  String get revokeAdmin => 'Отозвать права администратора';
+
+  @override
+  String get unreadProposals => 'Непрочитанные предложения';
+
+  @override
+  String get proposalStatusPending => 'Ожидает';
+
+  @override
+  String get proposalStatusAccepted => 'Принято';
+
+  @override
+  String get proposalStatusDeclined => 'Отклонено';
+
+  @override
+  String get proposalStatusCounterOffered => 'Встречное предложение';
+
+  @override
+  String get updateProposalStatus => 'Обновить статус';
+
+  @override
+  String get adminReplyLabel => 'Ответ администратора';
+
+  @override
+  String get adminReplyHint => 'Введите ответ…';
+
+  @override
+  String get proposalUpdated => 'Статус предложения обновлён';
+
+  @override
+  String get referenceData => 'Справочники';
+
+  @override
+  String get brandsTab => 'Бренды';
+
+  @override
+  String get tagsTab => 'Теги';
+
+  @override
+  String get addBrand => 'Добавить бренд';
+
+  @override
+  String get editBrand => 'Редактировать бренд';
+
+  @override
+  String get deleteBrand => 'Удалить бренд';
+
+  @override
+  String brandInUse(int count) {
+    return 'Используется в $count записях — удаление невозможно';
+  }
+
+  @override
+  String get addTag => 'Добавить тег';
+
+  @override
+  String get editTag => 'Редактировать тег';
+
+  @override
+  String get deleteTag => 'Удалить тег';
+
+  @override
+  String tagInUse(int count) {
+    return 'Используется в $count записях — удаление невозможно';
+  }
+
+  @override
+  String get brandName => 'Название бренда';
+
+  @override
+  String get brandCountry => 'Страна';
+
+  @override
+  String get brandWebsite => 'Сайт';
+
+  @override
+  String get tagName => 'Название тега';
+
+  @override
+  String get tagColor => 'Цвет';
 }

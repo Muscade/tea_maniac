@@ -119,7 +119,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offlinePhotoWarning => 'Photo upload requires a connection';
 
   @override
-  String get aiAutofillButton => 'Fill with AI (coming soon)';
+  String get aiAutofillButton => 'Fill with AI';
 
   @override
   String get deleteConfirmTitle => 'Delete tea bag?';
@@ -171,4 +171,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportCollection => 'Export Collection';
+
+  @override
+  String get aiAnalysing => 'Analysing…';
+
+  @override
+  String get aiAutofillSuccess => 'Fields pre-filled — review and edit';
+
+  @override
+  String get aiAutofillTimeout => 'AI timed out — please fill in manually';
+
+  @override
+  String get aiAutofillOffline => 'AI requires connectivity';
+
+  @override
+  String get aiAutofillError => 'AI error — please fill in manually';
+
+  @override
+  String get userManagement => 'User Management';
+
+  @override
+  String get grantAdmin => 'Grant Admin';
+
+  @override
+  String get revokeAdmin => 'Revoke Admin';
+
+  @override
+  String get unreadProposals => 'Unread proposals';
+
+  @override
+  String get proposalStatusPending => 'Pending';
+
+  @override
+  String get proposalStatusAccepted => 'Accepted';
+
+  @override
+  String get proposalStatusDeclined => 'Declined';
+
+  @override
+  String get proposalStatusCounterOffered => 'Counter-offered';
+
+  @override
+  String get updateProposalStatus => 'Update Status';
+
+  @override
+  String get adminReplyLabel => 'Admin reply';
+
+  @override
+  String get adminReplyHint => 'Enter reply…';
+
+  @override
+  String get proposalUpdated => 'Proposal status updated';
+
+  @override
+  String get referenceData => 'Reference Data';
+
+  @override
+  String get brandsTab => 'Brands';
+
+  @override
+  String get tagsTab => 'Tags';
+
+  @override
+  String get addBrand => 'Add brand';
+
+  @override
+  String get editBrand => 'Edit brand';
+
+  @override
+  String get deleteBrand => 'Delete brand';
+
+  @override
+  String brandInUse(int count) {
+    return 'Used by $count entries — cannot delete';
+  }
+
+  @override
+  String get addTag => 'Add tag';
+
+  @override
+  String get editTag => 'Edit tag';
+
+  @override
+  String get deleteTag => 'Delete tag';
+
+  @override
+  String tagInUse(int count) {
+    return 'Used by $count entries — cannot delete';
+  }
+
+  @override
+  String get brandName => 'Brand name';
+
+  @override
+  String get brandCountry => 'Country';
+
+  @override
+  String get brandWebsite => 'Website';
+
+  @override
+  String get tagName => 'Tag name';
+
+  @override
+  String get tagColor => 'Color';
 }

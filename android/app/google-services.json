@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "627646140696-5s81se2fsmf9ntr08djdqna58mqnqvr8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.tea_maniac",
+            "certificate_hash": "e7acb609a0a93a714728ef3bf2ce686e5c64aab9"
+          }
+        },
+        {
           "client_id": "627646140696-n7jaf8ufu4ogufeii9d1jo6uqgffhs54.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -29,6 +37,13 @@
             {
               "client_id": "627646140696-n7jaf8ufu4ogufeii9d1jo6uqgffhs54.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "627646140696-ojo6843r1lo63oiav9uff7lt26v09vgt.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.teaManiac"
+              }
             }
           ]
         }

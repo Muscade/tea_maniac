@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/trade_proposal.dart';
 
@@ -21,4 +22,31 @@ class TradeProposalService {
             .map((doc) => TradeProposal.fromJson(doc.id, doc.data()))
             .toList());
   }
+
+  Future<void> updateStatus(
+    String proposalId,
+    TradeProposalStatus status, {
+    String? adminReply,
+  }) async {
+    await _db.collection('trade_proposals').doc(proposalId).set(
+      {
+        'status': status.name,
+        'adminReply': adminReply,
+        'readByAdmin': true,
+        'updatedAt': Timestamp.now(),
+      },
+      SetOptions(merge: true),
+    );
+  }
+
+  Future<void> markRead(String proposalId) async {
+    await _db.collection('trade_proposals').doc(proposalId).set(
+      {'readByAdmin': true},
+      SetOptions(merge: true),
+    );
+  }
 }
+
+final tradeProposalServiceProvider = Provider<TradeProposalService>(
+  (_) => TradeProposalService(),
+);

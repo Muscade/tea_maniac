@@ -299,7 +299,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiAutofillButton.
   ///
   /// In en, this message translates to:
-  /// **'Fill with AI (coming soon)'**
+  /// **'Fill with AI'**
   String get aiAutofillButton;
 
   /// No description provided for @deleteConfirmTitle.
@@ -403,6 +403,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export Collection'**
   String get exportCollection;
+
+  /// No description provided for @aiAnalysing.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysing…'**
+  String get aiAnalysing;
+
+  /// No description provided for @aiAutofillSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields pre-filled — review and edit'**
+  String get aiAutofillSuccess;
+
+  /// No description provided for @aiAutofillTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'AI timed out — please fill in manually'**
+  String get aiAutofillTimeout;
+
+  /// No description provided for @aiAutofillOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'AI requires connectivity'**
+  String get aiAutofillOffline;
+
+  /// No description provided for @aiAutofillError.
+  ///
+  /// In en, this message translates to:
+  /// **'AI error — please fill in manually'**
+  String get aiAutofillError;
+
+  /// No description provided for @userManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'User Management'**
+  String get userManagement;
+
+  /// No description provided for @grantAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant Admin'**
+  String get grantAdmin;
+
+  /// No description provided for @revokeAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke Admin'**
+  String get revokeAdmin;
+
+  /// No description provided for @unreadProposals.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread proposals'**
+  String get unreadProposals;
+
+  /// No description provided for @proposalStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get proposalStatusPending;
+
+  /// No description provided for @proposalStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get proposalStatusAccepted;
+
+  /// No description provided for @proposalStatusDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get proposalStatusDeclined;
+
+  /// No description provided for @proposalStatusCounterOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter-offered'**
+  String get proposalStatusCounterOffered;
+
+  /// No description provided for @updateProposalStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Status'**
+  String get updateProposalStatus;
+
+  /// No description provided for @adminReplyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin reply'**
+  String get adminReplyLabel;
+
+  /// No description provided for @adminReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter reply…'**
+  String get adminReplyHint;
+
+  /// No description provided for @proposalUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposal status updated'**
+  String get proposalUpdated;
+
+  /// No description provided for @referenceData.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference Data'**
+  String get referenceData;
+
+  /// No description provided for @brandsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Brands'**
+  String get brandsTab;
+
+  /// No description provided for @tagsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get tagsTab;
+
+  /// No description provided for @addBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Add brand'**
+  String get addBrand;
+
+  /// No description provided for @editBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit brand'**
+  String get editBrand;
+
+  /// No description provided for @deleteBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete brand'**
+  String get deleteBrand;
+
+  /// No description provided for @brandInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Used by {count} entries — cannot delete'**
+  String brandInUse(int count);
+
+  /// No description provided for @addTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tag'**
+  String get addTag;
+
+  /// No description provided for @editTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tag'**
+  String get editTag;
+
+  /// No description provided for @deleteTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tag'**
+  String get deleteTag;
+
+  /// No description provided for @tagInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Used by {count} entries — cannot delete'**
+  String tagInUse(int count);
+
+  /// No description provided for @brandName.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand name'**
+  String get brandName;
+
+  /// No description provided for @brandCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get brandCountry;
+
+  /// No description provided for @brandWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get brandWebsite;
+
+  /// No description provided for @tagName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag name'**
+  String get tagName;
+
+  /// No description provided for @tagColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get tagColor;
 }
 
 class _AppLocalizationsDelegate

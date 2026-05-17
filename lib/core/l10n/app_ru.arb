@@ -61,5 +61,52 @@
   "languageLabel": "Язык",
   "themeLabel": "Тема",
   "publicCatalogue": "Публичный каталог",
-  "exportCollection": "Экспорт коллекции"
+  "exportCollection": "Экспорт коллекции",
+
+  "aiAutofillButton": "Заполнить с AI",
+  "aiAnalysing": "Анализирую…",
+  "aiAutofillSuccess": "Поля заполнены — проверьте и отредактируйте",
+  "aiAutofillTimeout": "AI не ответил — заполните вручную",
+  "aiAutofillOffline": "AI требует подключения к сети",
+  "aiAutofillError": "Ошибка AI — заполните вручную",
+
+  "userManagement": "Управление пользователями",
+  "grantAdmin": "Назначить администратором",
+  "revokeAdmin": "Отозвать права администратора",
+  "unreadProposals": "Непрочитанные предложения",
+  "proposalStatusPending": "Ожидает",
+  "proposalStatusAccepted": "Принято",
+  "proposalStatusDeclined": "Отклонено",
+  "proposalStatusCounterOffered": "Встречное предложение",
+  "updateProposalStatus": "Обновить статус",
+  "adminReplyLabel": "Ответ администратора",
+  "adminReplyHint": "Введите ответ…",
+  "proposalUpdated": "Статус предложения обновлён",
+
+  "referenceData": "Справочники",
+  "brandsTab": "Бренды",
+  "tagsTab": "Теги",
+  "addBrand": "Добавить бренд",
+  "editBrand": "Редактировать бренд",
+  "deleteBrand": "Удалить бренд",
+  "brandInUse": "Используется в {count} записях — удаление невозможно",
+  "@brandInUse": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addTag": "Добавить тег",
+  "editTag": "Редактировать тег",
+  "deleteTag": "Удалить тег",
+  "tagInUse": "Используется в {count} записях — удаление невозможно",
+  "@tagInUse": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "brandName": "Название бренда",
+  "brandCountry": "Страна",
+  "brandWebsite": "Сайт",
+  "tagName": "Название тега",
+  "tagColor": "Цвет"
 }

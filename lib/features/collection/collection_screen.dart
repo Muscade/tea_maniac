@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/router/router.dart';
 import '../../features/auth/auth_providers.dart';
+import '../../services/user_service.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/tea_bag_card.dart';
 import 'collection_providers.dart';
@@ -41,6 +42,7 @@ class CollectionScreen extends ConsumerWidget {
             tooltip: 'Поиск',
             onPressed: () => context.push(AppRoutes.search),
           ),
+          if (isAdmin) _ProposalsBadgeButton(),
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: 'Настройки',
@@ -89,6 +91,28 @@ class CollectionScreen extends ConsumerWidget {
               child: const Icon(Icons.add),
             )
           : null,
+    );
+  }
+}
+
+class _ProposalsBadgeButton extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(unreadProposalCountProvider).value ?? 0;
+    return IconButton(
+      icon: Badge(
+        label: Text('$count'),
+        isLabelVisible: count > 0,
+        child: const Icon(Icons.swap_horiz),
+      ),
+      tooltip: 'Предложения обмена',
+      onPressed: () async {
+        await context.push(AppRoutes.proposals);
+        final user = ref.read(currentUserProvider).value;
+        if (user != null) {
+          await ref.read(userServiceProvider).resetUnreadProposals(user.uid);
+        }
+      },
     );
   }
 }

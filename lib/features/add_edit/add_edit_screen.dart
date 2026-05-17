@@ -1,14 +1,20 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../models/brand.dart';
 import '../../models/tea_bag.dart';
 import '../../services/connectivity_service.dart' show connectivityServiceProvider;
+import '../../services/functions_service.dart';
 import '../../shared/widgets/rating_stars.dart';
 import '../../shared/widgets/tag_chip.dart';
+import '../auth/auth_providers.dart';
 import '../collection/collection_providers.dart';
+import '../settings/reference_providers.dart';
 import 'image_picker_widget.dart';
 
 class AddEditScreen extends ConsumerStatefulWidget {
@@ -37,6 +43,7 @@ class _AddEditScreenState extends ConsumerState<AddEditScreen> {
   List<String> _tags = [];
   File? _imageFile;
   bool _saving = false;
+  bool _isAutoFilling = false;
   bool _isOffline = false;
 
   bool get _isEdit => widget.initial != null;
@@ -75,6 +82,62 @@ class _AddEditScreenState extends ConsumerState<AddEditScreen> {
     _notesCtrl.dispose();
     _tagCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _autoFill() async {
+    final file = _imageFile;
+    if (file == null) return;
+    // Capture context-dependent values before any await.
+    final locale =
+        Localizations.localeOf(context).languageCode == 'ru' ? 'ru' : 'en';
+    setState(() => _isAutoFilling = true);
+    try {
+      final bytes = await file.readAsBytes();
+      final base64Photo = base64Encode(bytes);
+      final result = await ref
+          .read(functionsServiceProvider)
+          .callAutoFill(photoBase64: base64Photo, locale: locale);
+      if (!mounted) return;
+      if (result == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('AI не ответил — заполните вручную'),
+          ),
+        );
+        return;
+      }
+      setState(() {
+        if (result.name != null) _nameCtrl.text = result.name!;
+        if (result.brand != null) _brandCtrl.text = result.brand!;
+        if (result.country != null) _countryCtrl.text = result.country!;
+        if (result.notes != null) _notesCtrl.text = result.notes!;
+        if (result.teaType != null) {
+          final matched = TeaType.values.where(
+            (t) => t.name == result.teaType,
+          );
+          if (matched.isNotEmpty) _teaType = matched.first;
+        }
+        for (final tag in result.tags) {
+          if (!_tags.contains(tag)) _tags.add(tag);
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Поля заполнены — проверьте и отредактируйте')),
+      );
+    } on FirebaseFunctionsException catch (e) {
+      if (!mounted) return;
+      final msg = e.code == 'unavailable'
+          ? 'AI требует подключения к сети'
+          : 'Ошибка AI — заполните вручную';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ошибка AI — заполните вручную')),
+      );
+    } finally {
+      if (mounted) setState(() => _isAutoFilling = false);
+    }
   }
 
   Future<void> _save() async {
@@ -176,6 +239,24 @@ class _AddEditScreenState extends ConsumerState<AddEditScreen> {
                 isOffline: _isOffline,
                 onImageSelected: (f) => setState(() => _imageFile = f),
               ),
+              if (_imageFile != null && !_isEdit) ...[
+                const SizedBox(height: 8),
+                if (_isAutoFilling)
+                  const LinearProgressIndicator()
+                else
+                  Consumer(
+                    builder: (ctx, ref, _) {
+                      final isAdmin =
+                          ref.watch(isAdminProvider).value ?? false;
+                      if (!isAdmin) return const SizedBox.shrink();
+                      return FilledButton.icon(
+                        icon: const Icon(Icons.auto_awesome),
+                        label: const Text('Заполнить с AI'),
+                        onPressed: _autoFill,
+                      );
+                    },
+                  ),
+              ],
               const SizedBox(height: 20),
               _buildRequiredFields(),
               const SizedBox(height: 16),
@@ -220,14 +301,32 @@ class _AddEditScreenState extends ConsumerState<AddEditScreen> {
               v == null || v.trim().isEmpty ? 'Обязательное поле' : null,
         ),
         const SizedBox(height: 12),
-        TextFormField(
-          controller: _brandCtrl,
-          decoration: const InputDecoration(
-            labelText: 'Бренд *',
-            border: OutlineInputBorder(),
-          ),
-          validator: (v) =>
-              v == null || v.trim().isEmpty ? 'Обязательное поле' : null,
+        Autocomplete<Brand>(
+          initialValue: TextEditingValue(text: widget.initial?.brand ?? ''),
+          displayStringForOption: (b) => b.name,
+          optionsBuilder: (v) {
+            final brands = ref.read(brandsProvider).value ?? [];
+            if (v.text.isEmpty) return const [];
+            return brands.where(
+              (b) => b.name.toLowerCase().contains(v.text.toLowerCase()),
+            );
+          },
+          onSelected: (b) => _brandCtrl.text = b.name,
+          fieldViewBuilder: (context, textController, focusNode, _) {
+            textController.addListener(() {
+              _brandCtrl.text = textController.text;
+            });
+            return TextFormField(
+              controller: textController,
+              focusNode: focusNode,
+              decoration: const InputDecoration(
+                labelText: 'Бренд *',
+                border: OutlineInputBorder(),
+              ),
+              validator: (v) =>
+                  v == null || v.trim().isEmpty ? 'Обязательное поле' : null,
+            );
+          },
         ),
       ],
     );

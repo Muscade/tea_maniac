@@ -11,6 +11,8 @@ import '../../features/collection/collection_screen.dart';
 import '../../features/detail/detail_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/settings/user_management_screen.dart';
+import '../../features/settings/reference_data_screen.dart';
 import '../../features/trade/proposals_list_screen.dart';
 import '../../features/trade/trade_proposal_screen.dart';
 
@@ -28,6 +30,8 @@ class AppRoutes {
   static const settings = '/settings';
   static const photo = '/photo';
   static const proposals = '/proposals';
+  static const userManagement = '/settings/users';
+  static const referenceData = '/settings/reference';
 }
 
 // ---------------------------------------------------------------------------
@@ -144,6 +148,14 @@ GoRouter buildRouter(ProviderContainer container) {
       GoRoute(
         path: AppRoutes.proposals,
         builder: (_, _) => const ProposalsListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.userManagement,
+        builder: (_, _) => const UserManagementScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.referenceData,
+        builder: (_, _) => const ReferenceDataScreen(),
       ),
     ],
   );

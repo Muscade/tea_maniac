@@ -7,6 +7,32 @@ import '../../models/trade_proposal.dart';
 import '../../services/trade_proposal_service.dart';
 import '../collection/collection_providers.dart';
 
+String _statusLabel(TradeProposalStatus s) {
+  switch (s) {
+    case TradeProposalStatus.accepted:
+      return 'Принято';
+    case TradeProposalStatus.declined:
+      return 'Отклонено';
+    case TradeProposalStatus.counterOffered:
+      return 'Встречное предложение';
+    case TradeProposalStatus.pending:
+      return 'Ожидает ответа';
+  }
+}
+
+Color _statusColor(TradeProposalStatus s) {
+  switch (s) {
+    case TradeProposalStatus.accepted:
+      return Colors.green;
+    case TradeProposalStatus.declined:
+      return Colors.red;
+    case TradeProposalStatus.counterOffered:
+      return Colors.blue;
+    case TradeProposalStatus.pending:
+      return Colors.amber;
+  }
+}
+
 class TradeProposalScreen extends ConsumerStatefulWidget {
   const TradeProposalScreen({super.key, required this.teaBagId});
 
@@ -31,7 +57,8 @@ class _TradeProposalScreenState extends ConsumerState<TradeProposalScreen> {
     final user = ref.read(currentUserProvider).value;
     if (user == null) return;
 
-    final teaBag = await ref.read(teaBagServiceProvider).getById(widget.teaBagId);
+    final teaBag =
+        await ref.read(teaBagServiceProvider).getById(widget.teaBagId);
     if (teaBag == null || !mounted) return;
 
     setState(() => _submitting = true);
@@ -43,7 +70,8 @@ class _TradeProposalScreenState extends ConsumerState<TradeProposalScreen> {
         targetTeaBagId: widget.teaBagId,
         targetTeaBagName: teaBag.name,
         message: _msgCtrl.text.trim().isEmpty ? null : _msgCtrl.text.trim(),
-        status: 'pending',
+        status: TradeProposalStatus.pending,
+        readByAdmin: false,
         createdAt: DateTime.now(),
       );
       await TradeProposalService().submit(proposal);
@@ -65,9 +93,11 @@ class _TradeProposalScreenState extends ConsumerState<TradeProposalScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final user = ref.watch(currentUserProvider).value;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Предложить обмен')),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,6 +107,62 @@ class _TradeProposalScreenState extends ConsumerState<TradeProposalScreen> {
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 16),
+
+            // Show viewer's sent proposals for this tea bag
+            if (user != null)
+              StreamBuilder<List<TradeProposal>>(
+                stream: TradeProposalService().getAll(),
+                builder: (context, snap) {
+                  final myProposals = (snap.data ?? [])
+                      .where((p) =>
+                          p.fromUserId == user.uid &&
+                          p.targetTeaBagId == widget.teaBagId)
+                      .toList();
+                  if (myProposals.isEmpty) return const SizedBox.shrink();
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Ваши предложения',
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      ...myProposals.map(
+                        (p) => Card(
+                          child: ListTile(
+                            title: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: _statusColor(p.status),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    _statusLabel(p.status),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            subtitle: p.adminReply != null
+                                ? Text('Ответ: ${p.adminReply}')
+                                : null,
+                          ),
+                        ),
+                      ),
+                      const Divider(),
+                      const SizedBox(height: 8),
+                    ],
+                  );
+                },
+              ),
+
             TextField(
               controller: _msgCtrl,
               maxLength: 500,

@@ -139,4 +139,37 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deleteSuccess => 'Пакетик удалён';
+
+  @override
+  String get signIn => 'Войти';
+
+  @override
+  String get signOut => 'Выйти';
+
+  @override
+  String get signInWithGoogle => 'Войти через Google';
+
+  @override
+  String get requestTrade => 'Предложить обмен';
+
+  @override
+  String get tradeMessage => 'Сообщение (необязательно)';
+
+  @override
+  String get submitProposal => 'Отправить предложение';
+
+  @override
+  String get proposalSent => 'Предложение отправлено';
+
+  @override
+  String get languageLabel => 'Язык';
+
+  @override
+  String get themeLabel => 'Тема';
+
+  @override
+  String get publicCatalogue => 'Публичный каталог';
+
+  @override
+  String get exportCollection => 'Экспорт коллекции';
 }

@@ -49,5 +49,17 @@
   "deleteButton": "Удалить",
   "cancelButton": "Отмена",
   "updateSuccess": "Изменения сохранены",
-  "deleteSuccess": "Пакетик удалён"
+  "deleteSuccess": "Пакетик удалён",
+
+  "signIn": "Войти",
+  "signOut": "Выйти",
+  "signInWithGoogle": "Войти через Google",
+  "requestTrade": "Предложить обмен",
+  "tradeMessage": "Сообщение (необязательно)",
+  "submitProposal": "Отправить предложение",
+  "proposalSent": "Предложение отправлено",
+  "languageLabel": "Язык",
+  "themeLabel": "Тема",
+  "publicCatalogue": "Публичный каталог",
+  "exportCollection": "Экспорт коллекции"
 }

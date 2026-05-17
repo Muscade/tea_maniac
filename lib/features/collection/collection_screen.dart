@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/router/router.dart';
+import '../../features/auth/auth_providers.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/tea_bag_card.dart';
 import 'collection_providers.dart';
@@ -16,13 +17,15 @@ class CollectionScreen extends ConsumerWidget {
     final collectionAsync = ref.watch(filteredCollectionProvider);
     final filter = ref.watch(filterProvider);
     final sortOrder = ref.watch(sortOrderProvider);
+    final isAdmin = ref.watch(isAdminProvider).value ?? false;
 
     return Scaffold(
       appBar: AppBar(
-        title: collectionAsync.whenData((items) => items.length).maybeWhen(
-              data: (count) => Text('Коллекция ($count)'),
-              orElse: () => const Text('Коллекция'),
-            ),
+        title: collectionAsync.when(
+          data: (items) => Text('Коллекция (${items.length})'),
+          loading: () => const Text('Коллекция'),
+          error: (_, _) => const Text('Коллекция'),
+        ),
         actions: [
           IconButton(
             icon: Badge(
@@ -37,6 +40,11 @@ class CollectionScreen extends ConsumerWidget {
             icon: const Icon(Icons.search),
             tooltip: 'Поиск',
             onPressed: () => context.push(AppRoutes.search),
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: 'Настройки',
+            onPressed: () => context.push(AppRoutes.settings),
           ),
         ],
       ),
@@ -74,12 +82,13 @@ class CollectionScreen extends ConsumerWidget {
           );
         },
       ),
-      // FAB shown for admins (admin check wired in Phase 6 with auth state)
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push(AppRoutes.add),
-        tooltip: 'Добавить',
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: isAdmin
+          ? FloatingActionButton(
+              onPressed: () => context.push(AppRoutes.add),
+              tooltip: 'Добавить',
+              child: const Icon(Icons.add),
+            )
+          : null,
     );
   }
 }

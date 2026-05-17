@@ -337,6 +337,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tea bag deleted'**
   String get deleteSuccess;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get signIn;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out'**
+  String get signOut;
+
+  /// No description provided for @signInWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get signInWithGoogle;
+
+  /// No description provided for @requestTrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Trade'**
+  String get requestTrade;
+
+  /// No description provided for @tradeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message (optional)'**
+  String get tradeMessage;
+
+  /// No description provided for @submitProposal.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Proposal'**
+  String get submitProposal;
+
+  /// No description provided for @proposalSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposal sent'**
+  String get proposalSent;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageLabel;
+
+  /// No description provided for @themeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeLabel;
+
+  /// No description provided for @publicCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Public Catalogue'**
+  String get publicCatalogue;
+
+  /// No description provided for @exportCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Collection'**
+  String get exportCollection;
 }
 
 class _AppLocalizationsDelegate

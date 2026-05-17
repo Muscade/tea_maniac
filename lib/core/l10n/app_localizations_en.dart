@@ -138,4 +138,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteSuccess => 'Tea bag deleted';
+
+  @override
+  String get signIn => 'Sign In';
+
+  @override
+  String get signOut => 'Sign Out';
+
+  @override
+  String get signInWithGoogle => 'Sign in with Google';
+
+  @override
+  String get requestTrade => 'Request Trade';
+
+  @override
+  String get tradeMessage => 'Message (optional)';
+
+  @override
+  String get submitProposal => 'Submit Proposal';
+
+  @override
+  String get proposalSent => 'Proposal sent';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get themeLabel => 'Theme';
+
+  @override
+  String get publicCatalogue => 'Public Catalogue';
+
+  @override
+  String get exportCollection => 'Export Collection';
 }

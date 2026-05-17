@@ -8,6 +8,7 @@ import '../../core/router/router.dart';
 import '../../models/tea_bag.dart';
 import '../../shared/widgets/rating_stars.dart';
 import '../../shared/widgets/tag_chip.dart';
+import '../auth/auth_providers.dart';
 import '../collection/collection_providers.dart';
 
 final teaBagByIdProvider =
@@ -52,20 +53,26 @@ class _DetailView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isAdmin = ref.watch(isAdminProvider).value ?? false;
+    final user = ref.watch(currentUserProvider).value;
+    final isViewer = user != null && !isAdmin;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(tea.name),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.edit),
-            tooltip: 'Редактировать',
-            onPressed: () => context.push('/edit/${tea.id}'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            tooltip: 'Удалить',
-            onPressed: () => _confirmDelete(context, ref),
-          ),
+          if (isAdmin) ...[
+            IconButton(
+              icon: const Icon(Icons.edit),
+              tooltip: 'Редактировать',
+              onPressed: () => context.push('/edit/${tea.id}'),
+            ),
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: 'Удалить',
+              onPressed: () => _confirmDelete(context, ref),
+            ),
+          ],
         ],
       ),
       body: SingleChildScrollView(
@@ -79,7 +86,7 @@ class _DetailView extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: _TradeBar(tea: tea),
+      bottomNavigationBar: isViewer ? _TradeBar(tea: tea) : null,
     );
   }
 

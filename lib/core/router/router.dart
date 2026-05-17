@@ -3,10 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/add_edit/add_edit_screen.dart';
+import '../../features/auth/auth_providers.dart';
+import '../../features/auth/sign_in_screen.dart';
 import '../../features/collection/collection_providers.dart';
 import '../../features/collection/collection_screen.dart';
 import '../../features/detail/detail_screen.dart';
 import '../../features/search/search_screen.dart';
+import '../../features/settings/settings_screen.dart';
+import '../../features/trade/proposals_list_screen.dart';
+import '../../features/trade/trade_proposal_screen.dart';
 
 // ---------------------------------------------------------------------------
 // Named route paths
@@ -25,20 +30,6 @@ class AppRoutes {
 }
 
 // ---------------------------------------------------------------------------
-// Placeholder — for screens not yet implemented
-// ---------------------------------------------------------------------------
-class _Placeholder extends StatelessWidget {
-  const _Placeholder(this.label);
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(label)),
-        body: Center(child: Text(label)),
-      );
-}
-
-// ---------------------------------------------------------------------------
 // Edit screen loader — fetches TeaBag by ID then renders AddEditScreen
 // ---------------------------------------------------------------------------
 class _EditScreenLoader extends ConsumerWidget {
@@ -47,15 +38,19 @@ class _EditScreenLoader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final teaBagAsync = ref.watch(
-      FutureProvider.autoDispose((r) =>
-          r.read(teaBagServiceProvider).getById(teaBagId)).future,
+    final teaBagFuture = ref.watch(
+      FutureProvider.autoDispose(
+        (r) => r.read(teaBagServiceProvider).getById(teaBagId),
+      ).future,
     );
     return FutureBuilder(
-      future: teaBagAsync,
+      future: teaBagFuture,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+          return Scaffold(
+            appBar: AppBar(),
+            body: const Center(child: CircularProgressIndicator()),
+          );
         }
         if (snap.data == null) {
           return Scaffold(appBar: AppBar(title: const Text('Не найдено')));
@@ -67,54 +62,76 @@ class _EditScreenLoader extends ConsumerWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Router
+// Router with auth redirect
 // ---------------------------------------------------------------------------
-final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.collection,
-  routes: [
-    GoRoute(
-      path: AppRoutes.collection,
-      builder: (_, _) => const CollectionScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.signIn,
-      builder: (_, _) => const _Placeholder('SignInScreen'),
-    ),
-    GoRoute(
-      path: AppRoutes.detail,
-      builder: (_, state) =>
-          DetailScreen(teaBagId: state.pathParameters['id']!),
-    ),
-    GoRoute(
-      path: AppRoutes.add,
-      builder: (_, _) => const AddEditScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.edit,
-      // initial TeaBag loaded inside AddEditScreen via teaBagId
-      builder: (_, state) =>
-          _EditScreenLoader(teaBagId: state.pathParameters['id']!),
-    ),
-    GoRoute(
-      path: AppRoutes.search,
-      builder: (_, _) => const SearchScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.trade,
-      builder: (_, state) =>
-          _Placeholder('TradeProposalScreen — ${state.pathParameters['teaBagId']}'),
-    ),
-    GoRoute(
-      path: AppRoutes.settings,
-      builder: (_, _) => const _Placeholder('SettingsScreen'),
-    ),
-    GoRoute(
-      path: AppRoutes.photo,
-      builder: (_, _) => const _Placeholder('FullscreenPhotoScreen'),
-    ),
-    GoRoute(
-      path: AppRoutes.proposals,
-      builder: (_, _) => const _Placeholder('ProposalsListScreen'),
-    ),
-  ],
-);
+
+// Public routes that don't require authentication
+const _publicRoutes = {AppRoutes.signIn, AppRoutes.collection};
+
+GoRouter buildRouter(ProviderContainer container) {
+  return GoRouter(
+    initialLocation: AppRoutes.collection,
+    redirect: (context, state) {
+      final user =
+          container.read(currentUserProvider).value;
+      final isSignedIn = user != null;
+      final isSignInRoute = state.matchedLocation == AppRoutes.signIn;
+
+      if (!isSignedIn && !_publicRoutes.contains(state.matchedLocation)) {
+        return AppRoutes.signIn;
+      }
+      if (isSignedIn && isSignInRoute) {
+        return AppRoutes.collection;
+      }
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: AppRoutes.collection,
+        builder: (_, _) => const CollectionScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.signIn,
+        builder: (_, _) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.detail,
+        builder: (_, state) =>
+            DetailScreen(teaBagId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.add,
+        builder: (_, _) => const AddEditScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.edit,
+        builder: (_, state) =>
+            _EditScreenLoader(teaBagId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        builder: (_, _) => const SearchScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.trade,
+        builder: (_, state) =>
+            TradeProposalScreen(teaBagId: state.pathParameters['teaBagId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (_, _) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.photo,
+        builder: (_, _) => const Scaffold(body: Center(child: Text('Photo'))),
+      ),
+      GoRoute(
+        path: AppRoutes.proposals,
+        builder: (_, _) => const ProposalsListScreen(),
+      ),
+    ],
+  );
+}
+
+// Lazy singleton — initialized in app.dart with ProviderContainer
+late final GoRouter appRouter;

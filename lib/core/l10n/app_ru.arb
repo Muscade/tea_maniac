@@ -29,5 +29,18 @@
   "filterBy": "Фильтр",
   "noItems": "Коллекция пуста",
   "noResults": "Ничего не найдено",
-  "searchHint": "Поиск по коллекции…"
+  "searchHint": "Поиск по коллекции…",
+
+  "addTitle": "Добавить пакетик",
+  "editTitle": "Редактировать",
+  "fieldName": "Название",
+  "fieldBrand": "Бренд",
+  "fieldTeaType": "Тип чая",
+  "fieldCountry": "Страна",
+  "fieldQuantity": "Количество",
+  "fieldNotes": "Заметки",
+  "saveButton": "Сохранить",
+  "photoRequired": "Фото обязательно",
+  "offlinePhotoWarning": "Загрузка фото требует подключения",
+  "aiAutofillButton": "Заполнить с AI (скоро)"
 }

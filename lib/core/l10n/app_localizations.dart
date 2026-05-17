@@ -229,6 +229,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search collection…'**
   String get searchHint;
+
+  /// No description provided for @addTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Tea Bag'**
+  String get addTitle;
+
+  /// No description provided for @editTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Tea Bag'**
+  String get editTitle;
+
+  /// No description provided for @fieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fieldName;
+
+  /// No description provided for @fieldBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get fieldBrand;
+
+  /// No description provided for @fieldTeaType.
+  ///
+  /// In en, this message translates to:
+  /// **'Tea Type'**
+  String get fieldTeaType;
+
+  /// No description provided for @fieldCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get fieldCountry;
+
+  /// No description provided for @fieldQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get fieldQuantity;
+
+  /// No description provided for @fieldNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get fieldNotes;
+
+  /// No description provided for @saveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveButton;
+
+  /// No description provided for @photoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo is required'**
+  String get photoRequired;
+
+  /// No description provided for @offlinePhotoWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo upload requires a connection'**
+  String get offlinePhotoWarning;
+
+  /// No description provided for @aiAutofillButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill with AI (coming soon)'**
+  String get aiAutofillButton;
 }
 
 class _AppLocalizationsDelegate

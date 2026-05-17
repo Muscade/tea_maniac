@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/add_edit/add_edit_screen.dart';
 import '../../features/collection/collection_screen.dart';
 import '../../features/detail/detail_screen.dart';
 import '../../features/search/search_screen.dart';
@@ -56,7 +57,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.add,
-      builder: (_, _) => const _Placeholder('AddEditScreen (add)'),
+      builder: (_, _) => const AddEditScreen(),
     ),
     GoRoute(
       path: AppRoutes.edit,

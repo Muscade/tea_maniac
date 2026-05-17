@@ -8,13 +8,11 @@ import '../../core/router/router.dart';
 import '../../models/tea_bag.dart';
 import '../../shared/widgets/rating_stars.dart';
 import '../../shared/widgets/tag_chip.dart';
+import '../collection/collection_providers.dart';
 
-// Provider to fetch a single tea bag by ID
 final _teaBagByIdProvider =
     FutureProvider.family<TeaBag?, String>((ref, id) async {
-  // Loaded from the collection stream cache for offline support
-  // Full implementation in TeaBagService.getById() added in Phase 3
-  return null; // placeholder — wired after TeaBagService.getById() exists
+  return ref.read(teaBagServiceProvider).getById(id);
 });
 
 class DetailScreen extends ConsumerWidget {

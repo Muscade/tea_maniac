@@ -84,4 +84,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchHint => 'Search collection…';
+
+  @override
+  String get addTitle => 'Add Tea Bag';
+
+  @override
+  String get editTitle => 'Edit Tea Bag';
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get fieldBrand => 'Brand';
+
+  @override
+  String get fieldTeaType => 'Tea Type';
+
+  @override
+  String get fieldCountry => 'Country';
+
+  @override
+  String get fieldQuantity => 'Quantity';
+
+  @override
+  String get fieldNotes => 'Notes';
+
+  @override
+  String get saveButton => 'Save';
+
+  @override
+  String get photoRequired => 'Photo is required';
+
+  @override
+  String get offlinePhotoWarning => 'Photo upload requires a connection';
+
+  @override
+  String get aiAutofillButton => 'Fill with AI (coming soon)';
 }

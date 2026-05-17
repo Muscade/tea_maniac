@@ -85,4 +85,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get searchHint => 'Поиск по коллекции…';
+
+  @override
+  String get addTitle => 'Добавить пакетик';
+
+  @override
+  String get editTitle => 'Редактировать';
+
+  @override
+  String get fieldName => 'Название';
+
+  @override
+  String get fieldBrand => 'Бренд';
+
+  @override
+  String get fieldTeaType => 'Тип чая';
+
+  @override
+  String get fieldCountry => 'Страна';
+
+  @override
+  String get fieldQuantity => 'Количество';
+
+  @override
+  String get fieldNotes => 'Заметки';
+
+  @override
+  String get saveButton => 'Сохранить';
+
+  @override
+  String get photoRequired => 'Фото обязательно';
+
+  @override
+  String get offlinePhotoWarning => 'Загрузка фото требует подключения';
+
+  @override
+  String get aiAutofillButton => 'Заполнить с AI (скоро)';
 }

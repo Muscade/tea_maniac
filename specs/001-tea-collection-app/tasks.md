@@ -183,7 +183,7 @@ public catalogue and export collection; anonymous browse works when catalogue is
 **Purpose**: Quality gates, release build, smoke test.
 
 - [x] T057 Run `flutter analyze` — fix all warnings to zero (constitutional gate I)
-- [ ] T058 [P] Run Security Rules tests (`cd firestore-rules-tests && npm test`) — fix any failures; all 17 scenarios from `contracts/firestore-security.md` must pass
+- [x] T058 [P] Run Security Rules tests (`cd firestore-rules-tests && npm test`) — fix any failures; all 17 scenarios from `contracts/firestore-security.md` must pass
 - [x] T059 [P] Run `flutter test` — verify all service unit tests pass; check coverage of `TeaBagService`, `AuthService`, `StorageService` is ≥ 80 %
 - [ ] T060 Run `dart run scripts/seed.dart` against Emulator — verify all 48 photos from `photos/` are created with correct brand/name parsing; manually verify 5 named files have richer metadata
 - [ ] T061 Manual smoke test (admin): launch app → seed collection loads in grid → filter to "Green" → search "Dilmah" → open detail → fullscreen photo → edit name → save → delete with confirmation → add new bag with camera → entry appears in grid

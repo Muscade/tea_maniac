@@ -22,6 +22,8 @@ import 'package:http/http.dart' as http;
 const _photosDir = 'photos';
 const _projectId = 'tea-maniac';
 const _storageBucket = '$_projectId.firebasestorage.app';
+// Web API key (client-safe, from firebase_options.dart Android config)
+const _webApiKey = 'AIzaSyCvLAuV41y61ev2RJr_hBD5S7slJLq6ZpI';
 
 // Emulator endpoints
 const _authEmulatorBase = 'http://127.0.0.1:9099';
@@ -31,6 +33,7 @@ const _storageEmulatorBase =
     'http://127.0.0.1:9199/v0/b/$_storageBucket/o';
 
 // Production endpoints
+const _authProductionBase = 'https://identitytoolkit.googleapis.com/v1';
 const _firestoreBase =
     'https://firestore.googleapis.com/v1/projects/$_projectId/databases/(default)/documents';
 const _storageBase =
@@ -40,8 +43,30 @@ const _storageBase =
 // Entry point
 // ---------------------------------------------------------------------------
 
+// Usage:
+//   dart run scripts/seed.dart --emulator
+//   dart run scripts/seed.dart --email seed@tea-maniac.local --password <pwd>
 Future<void> main(List<String> args) async {
   final useEmulator = args.contains('--emulator');
+
+  // Parse --email / --password for production mode
+  String? email;
+  String? password;
+  for (var i = 0; i < args.length - 1; i++) {
+    if (args[i] == '--email') email = args[i + 1];
+    if (args[i] == '--password') password = args[i + 1];
+  }
+
+  if (!useEmulator && (email == null || password == null)) {
+    stderr.writeln(
+      'Production mode requires --email and --password.\n'
+      'Usage:\n'
+      '  dart run scripts/seed.dart --emulator\n'
+      '  dart run scripts/seed.dart --email <e> --password <p>',
+    );
+    exit(1);
+  }
+
   final firestoreBase = useEmulator ? _firestoreEmulatorBase : _firestoreBase;
   final storageBase = useEmulator ? _storageEmulatorBase : _storageBase;
 
@@ -55,13 +80,14 @@ Future<void> main(List<String> args) async {
     exit(1);
   }
 
-  // In emulator mode, authenticate as a seed-admin user so Storage/Firestore
-  // rules pass. Uses Auth Emulator to get a real ID token and Firestore
-  // Emulator admin bypass to create the /admins/{uid} document.
   String? authToken;
   if (useEmulator) {
     print('\nSetting up emulator admin auth...');
     authToken = await _setupEmulatorAdmin();
+  } else {
+    print('\nSigning in to production Firebase...');
+    authToken = await _signInProduction(email!, password!);
+    print('  signed in\n');
   }
 
   final files = dir
@@ -178,6 +204,32 @@ Future<String> _setupEmulatorAdmin() async {
   print('  uid: $uid');
   print('  admin doc created\n');
   return idToken;
+}
+
+// ---------------------------------------------------------------------------
+// Production auth
+// ---------------------------------------------------------------------------
+
+Future<String> _signInProduction(String email, String password) async {
+  final uri = Uri.parse(
+    '$_authProductionBase/accounts:signInWithPassword?key=$_webApiKey',
+  );
+  final resp = await http.post(
+    uri,
+    headers: {'Content-Type': 'application/json'},
+    body: json.encode({
+      'email': email,
+      'password': password,
+      'returnSecureToken': true,
+    }),
+  );
+
+  if (resp.statusCode != 200) {
+    throw Exception('Sign-in failed (${resp.statusCode}): ${resp.body}');
+  }
+
+  final data = json.decode(resp.body) as Map<String, dynamic>;
+  return data['idToken'] as String;
 }
 
 // ---------------------------------------------------------------------------

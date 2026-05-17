@@ -1,19 +1,17 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.0.0 → 1.1.0
-Principles modified: none (unchanged)
-Sections modified:
-  - Development Workflow: added mandatory per-task git commit rule (gate V)
+Version change: 1.1.0 → 1.1.1
+Principles modified:
+  - Principle II: "AddEditItemScreen" → "AddEditScreen" (name corrected to match codebase)
+Sections modified: none
 Sections added: none
 Sections removed: none
 Templates reviewed:
-  - .specify/templates/plan-template.md ✅ Constitution Check section compatible — no change required
-  - .specify/templates/spec-template.md ✅ No new mandatory sections required — no change required
-  - .specify/templates/tasks-template.md ✅ Notes section updated: "Commit after each task or logical group"
-    → "MUST commit after each task before moving to the next"
-  - .specify/templates/commands/ ✅ No command files found (skip)
-Deferred TODOs: none — all placeholders resolved.
+  - .specify/templates/plan-template.md ✅ No change required
+  - .specify/templates/spec-template.md ✅ No change required
+  - .specify/templates/tasks-template.md ✅ No change required
+Deferred TODOs: none
 -->
 
 # Tea Collection App Constitution
@@ -39,7 +37,7 @@ Domain use-cases MUST have unit-test coverage ≥ 80 % (measured by `flutter tes
 Firestore Security Rules MUST be covered by `@firebase/rules-unit-testing` tests that verify
 all three role combinations: admin, viewer, and anonymous. New Cloud Functions MUST include at
 least one integration test executed against the Firebase Emulator Suite. Widget tests MUST
-exist for `CollectionScreen` and `AddEditItemScreen`. Tests are written before implementation
+exist for `CollectionScreen` and `AddEditScreen`. Tests are written before implementation
 (red → green → refactor); no feature branch may be merged with failing tests in CI.
 
 **Rationale**: Derived from the project Quality Gates (docs/01-constitution.md §5). Security
@@ -140,4 +138,4 @@ part of the Definition of Done check defined in `docs/05-roadmap.md`.
 - Phase definitions and DoD: `docs/05-roadmap.md`
 - Data model and security rules: `docs/04-data-model.md`
 
-**Version**: 1.1.0 | **Ratified**: 2026-05-16 | **Last Amended**: 2026-05-17
+**Version**: 1.1.1 | **Ratified**: 2026-05-16 | **Last Amended**: 2026-05-17

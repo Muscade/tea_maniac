@@ -72,9 +72,9 @@ types, tags, and countries.
 
 **Why this priority**: Data accuracy depends on reliable edit and reference-management capabilities.
 
-**Independent Test**: Open an existing entry, change the brand and photo, save, and verify changes
-persist. Then delete the entry with confirmation and verify it is removed. Create a new brand in
-the reference data and verify it appears in the brand autocomplete when adding a tea bag.
+**Independent Test (MVP)**: Open an existing entry, change the brand and photo, save, and
+verify changes persist. Then delete the entry with confirmation and verify it is removed.
+Add a new inline tag in the edit form and verify it appears on the detail screen.
 
 **Acceptance Scenarios**:
 
@@ -84,10 +84,10 @@ the reference data and verify it appears in the brand autocomplete when adding a
    photo is shown in the grid and the old one is removed.
 3. **Given** an existing entry, **When** the admin taps "Delete" and confirms, **Then** the entry
    disappears from the collection.
-4. **Given** the reference panel, **When** the admin adds a new brand "Oolong Masters", **Then**
-   it appears in the brand autocomplete on the add/edit form.
-5. **Given** a brand used by existing entries, **When** the admin tries to delete it, **Then** a
-   warning is shown listing how many entries use it.
+4. *(v1 — not in MVP)* **Given** the reference panel, **When** the admin adds a new brand
+   "Oolong Masters", **Then** it appears in the brand autocomplete on the add/edit form.
+5. *(v1 — not in MVP)* **Given** a brand used by existing entries, **When** the admin tries
+   to delete it, **Then** a warning is shown listing how many entries use it.
 
 ---
 
@@ -176,20 +176,24 @@ with the correct status "Pending".
   free-text comment.
 - **FR-005**: The add-item flow MUST be completable in ≤ 4 steps; only photo + brand + name
   are mandatory — all other fields are optional and skippable.
-- **FR-006**: When adding or editing an item, the system MUST offer AI-assisted metadata
-  suggestions (brand, name, type, country, tags) based on the uploaded photo.
-- **FR-007**: AI suggestions MUST be presented as individual editable fields; none are applied
-  automatically without user action.
+- **FR-006** *(v1.1 — not in MVP)*: When adding or editing an item, the system MUST offer
+  AI-assisted metadata suggestions (brand, name, type, country, tags) based on the uploaded
+  photo. In MVP, the AI autofill button is present as a placeholder; the feature is implemented
+  in v1.1 via a Cloud Function.
+- **FR-007** *(v1.1 — not in MVP)*: AI suggestions MUST be presented as individual editable
+  fields; none are applied automatically without user action.
 - **FR-008**: The system MUST support text search across brand, name, variety, tags, and
   comments using offline-capable local indexing.
-- **FR-009**: The system MUST support natural-language (LLM) search that returns a ranked list
-  with a per-result explanation.
-- **FR-010**: The system MUST provide a Collection Insights / Recommendations view that analyses
-  the full collection and surfaces gaps, trade candidates, and brands to explore.
-- **FR-011**: Administrators MUST be able to manage reference data: brands, tea types, tags,
-  and countries.
-- **FR-012**: Deletion of a reference item used by existing entries MUST require confirmation
-  and inform the admin how many entries are affected.
+- **FR-009** *(v1.1 — not in MVP)*: The system MUST support natural-language (LLM) search that
+  returns a ranked list with a per-result explanation.
+- **FR-010** *(v1.1 — not in MVP)*: The system MUST provide a Collection Insights /
+  Recommendations view that analyses the full collection and surfaces gaps, trade candidates,
+  and brands to explore.
+- **FR-011** *(v1 — not in MVP)*: Administrators MUST be able to manage reference data: brands,
+  tea types, tags, and countries. In MVP, brands and countries are free-text fields; tags are
+  managed inline during add/edit.
+- **FR-012** *(v1 — not in MVP)*: Deletion of a reference item used by existing entries MUST
+  require confirmation and inform the admin how many entries are affected.
 - **FR-013**: Viewers MUST be able to submit trade or acquisition proposals for specific items,
   optionally including a free-text message.
 - **FR-014** *(v1 — not in MVP)*: Administrators MUST see an unread-proposal counter and be able
@@ -235,16 +239,17 @@ with the correct status "Pending".
   dropped animation frames in any display mode.
 - **SC-002**: Adding a new tea bag — from opening the camera to seeing the entry in the grid —
   takes no more than 4 interaction steps.
-- **SC-003**: AI metadata suggestions are returned within 5 seconds of photo upload under normal
-  connectivity; a manual-entry fallback is offered on timeout.
-- **SC-004**: Natural-language search results are returned within 10 seconds; each result
-  includes a plain-language explanation of why it was matched.
+- **SC-003** *(v1.1 — not in MVP)*: AI metadata suggestions are returned within 5 seconds of
+  photo upload under normal connectivity; a manual-entry fallback is offered on timeout.
+- **SC-004** *(v1.1 — not in MVP)*: Natural-language search results are returned within
+  10 seconds; each result includes a plain-language explanation of why it was matched.
 - **SC-005**: Text search returns results within 300 ms and works without an internet connection.
 - **SC-006**: The app supports browsing and text search without an internet connection via
   Firestore offline cache. Creating new entries and uploading photos require connectivity; an
   explanatory message is shown when offline. Full offline create/edit is planned for v1.1.
-- **SC-007**: A viewer's trade proposal reaches the administrator's inbox and the admin can
-  respond; the round-trip requires no manual data entry beyond composing the reply message.
+- **SC-007**: A viewer's trade proposal is stored in Firestore and visible to the
+  administrator in a read-only proposals list (MVP). Admin reply and status transitions
+  (Accepted / Declined / Counter-offered) are v1 features (FR-014).
 - **SC-008**: The interface is fully functional in both Russian and English; all labels, error
   messages, and notifications switch language without restarting the app.
 
@@ -270,7 +275,7 @@ with the correct status "Pending".
 
 - The primary user (Administrator) is a single person who is also the app owner; multi-admin
   support is out of scope for v1.
-- The initial collection (~48 tea bags from the `photos/` directory) will be seeded into the
+- The initial collection (47 tea bags from the `photos/` directory) will be seeded into the
   system via a one-time administrative script before public launch.
 - Public anonymous browsing is opt-in and disabled by default; the admin enables it manually.
 - Push notifications for incoming trade proposals are out of scope for v1 (in-app counter is

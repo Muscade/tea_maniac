@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../models/tea_bag.dart';
-import '../../services/connectivity_service.dart';
+import '../../services/connectivity_service.dart' show connectivityServiceProvider;
 import '../../shared/widgets/rating_stars.dart';
 import '../../shared/widgets/tag_chip.dart';
 import '../collection/collection_providers.dart';
@@ -62,7 +62,7 @@ class _AddEditScreenState extends ConsumerState<AddEditScreen> {
   }
 
   Future<void> _checkConnectivity() async {
-    final online = await ConnectivityService().isOnlineNow;
+    final online = await ref.read(connectivityServiceProvider).isOnlineNow;
     if (mounted) setState(() => _isOffline = !online);
   }
 

@@ -62,7 +62,7 @@ void main() {
   });
 
   group('TeaBag', () {
-    TeaBag _makeBag() => TeaBag(
+    TeaBag makeBag() => TeaBag(
           id: 'bag-001',
           name: 'Earl Grey',
           brand: 'Twinings',
@@ -78,7 +78,7 @@ void main() {
         );
 
     test('constructor stores all fields', () {
-      final bag = _makeBag();
+      final bag = makeBag();
       expect(bag.name, 'Earl Grey');
       expect(bag.brand, 'Twinings');
       expect(bag.teaType, TeaType.black);
@@ -91,7 +91,7 @@ void main() {
     });
 
     test('copyWith only updates specified fields', () {
-      final bag = _makeBag();
+      final bag = makeBag();
       final updated = bag.copyWith(name: 'Darjeeling', quantity: 10);
       expect(updated.name, 'Darjeeling');
       expect(updated.quantity, 10);

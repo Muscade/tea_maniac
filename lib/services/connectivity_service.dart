@@ -1,4 +1,8 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final connectivityServiceProvider =
+    Provider<ConnectivityService>((_) => ConnectivityService());
 
 class ConnectivityService {
   ConnectivityService({Connectivity? connectivity})

@@ -13,7 +13,7 @@ See plan.md for v1 / v1.1 / v2 phases.
 
 **Tests**: Security Rules tests (T013) are mandatory per the constitution.
 Flutter service unit tests are included for the domain-critical services.
-Widget tests are polish-phase items.
+Widget tests for `CollectionScreen` and `AddEditScreen` are mandatory per constitution Principle II (see T064, T065 in Phase 7).
 
 **Organization**: Tasks are grouped by user story to enable independent implementation
 and testing of each story.
@@ -72,7 +72,7 @@ begin until this phase is complete.
 **Goal**: Admin and viewer can browse the full collection in grid mode, sort, filter by
 type and rating, perform offline text search, and open detail cards.
 
-**Independent Test**: Launch the app with seed data loaded. Verify: grid shows 48 cards;
+**Independent Test**: Launch the app with seed data loaded. Verify: grid shows 47 cards;
 sort by rating works; filter to "Green" type returns only green teas; text search "Dilmah"
 returns matching cards; detail screen opens with full metadata; all works offline after
 one sync.
@@ -185,10 +185,12 @@ public catalogue and export collection; anonymous browse works when catalogue is
 - [x] T057 Run `flutter analyze` — fix all warnings to zero (constitutional gate I)
 - [x] T058 [P] Run Security Rules tests (`cd firestore-rules-tests && npm test`) — fix any failures; all 17 scenarios from `contracts/firestore-security.md` must pass
 - [x] T059 [P] Run `flutter test` — verify all service unit tests pass; check coverage of `TeaBagService`, `AuthService`, `StorageService` is ≥ 80 %
-- [x] T060 Run `dart run scripts/seed.dart` against Emulator — verify all 48 photos from `photos/` are created with correct brand/name parsing; manually verify 5 named files have richer metadata
+- [x] T060 Run `dart run scripts/seed.dart` against Emulator — verify all 47 photos from `photos/` are created with correct brand/name parsing; manually verify 5 named files have richer metadata
 - [x] T061 Manual smoke test (admin): launch app → seed collection loads in grid → filter to "Green" → search "Dilmah" → open detail → fullscreen photo → edit name → save → delete with confirmation → add new bag with camera → entry appears in grid
 - [x] T062 Manual smoke test (viewer): sign in as viewer → no FAB → open detail → tap "Request Trade" → fill message → submit → verify Firestore document created → sign out → toggle public catalogue as admin → sign out → browse as anonymous → verify ratings not visible
 - [x] T063 Build Android release APK: configure signing in `android/app/build.gradle`; run `flutter build apk --release`; install on physical device and verify core flows work
+- [x] T064 [P] Write widget test for `CollectionScreen` in `test/features/collection/collection_screen_test.dart` — pump screen with fake `collectionStreamProvider` emitting 3 items; assert grid renders 3 `TeaBagCard` widgets; assert `EmptyState` renders when stream emits empty list; assert FAB visible for admin, hidden for viewer (constitution Principle II)
+- [x] T065 [P] Write widget test for `AddEditScreen` in `test/features/add_edit/add_edit_screen_test.dart` — pump screen in add mode; assert Save button disabled when name and brand are empty; assert Save button enabled after filling name + brand; pump in edit mode with a pre-populated `TeaBag`; assert all fields display existing values (constitution Principle II)
 
 ---
 

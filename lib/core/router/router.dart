@@ -71,7 +71,7 @@ class _AuthListenable extends ChangeNotifier {
   _AuthListenable(ProviderContainer container) {
     _sub = container.listen<AsyncValue<User?>>(
       currentUserProvider,
-      (_, __) => notifyListeners(),
+      (_, _) => notifyListeners(),
     );
   }
 

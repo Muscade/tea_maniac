@@ -29,10 +29,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _loading = true);
     try {
-      await ref.read(authServiceProvider).signInWithEmail(
-            _emailCtrl.text.trim(),
-            _passwordCtrl.text,
-          );
+      final service = ref.read(authServiceProvider);
+      final cred = await service.signInWithEmail(
+        _emailCtrl.text.trim(),
+        _passwordCtrl.text,
+      );
+      await service.ensureUserDocument(cred.user!);
       if (mounted) context.go(AppRoutes.collection);
     } catch (e) {
       if (mounted) {
@@ -47,7 +49,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Future<void> _signInWithGoogle() async {
     setState(() => _loading = true);
     try {
-      final cred = await ref.read(authServiceProvider).signInWithGoogle();
+      final service = ref.read(authServiceProvider);
+      final cred = await service.signInWithGoogle();
+      if (cred?.user != null) await service.ensureUserDocument(cred!.user!);
       if (cred != null && mounted) context.go(AppRoutes.collection);
     } catch (e) {
       if (mounted) {

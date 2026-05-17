@@ -38,6 +38,29 @@ class AuthService {
     ]);
   }
 
+  // Creates or updates /users/{uid} document on sign-in.
+  // Source of truth for admin status is /admins/{uid}; sync /users/.role with it.
+  Future<void> ensureUserDocument(User user) async {
+    final ref = _firestore.collection('users').doc(user.uid);
+    final snap = await ref.get();
+    final role = (await isAdmin(user.uid)) ? 'admin' : 'viewer';
+    if (!snap.exists) {
+      await ref.set({
+        'email': user.email ?? '',
+        'displayName': user.displayName ?? user.email ?? user.uid,
+        'role': role,
+        'isActive': true,
+        'unreadProposalCount': 0,
+      });
+    } else {
+      await ref.set({
+        'email': user.email ?? '',
+        'displayName': user.displayName ?? user.email ?? user.uid,
+        'role': role,
+      }, SetOptions(merge: true));
+    }
+  }
+
   // Admin check: document existence in /admins/{uid} (MVP; Custom Claims in v1.1)
   Future<bool> isAdmin(String uid) async {
     try {

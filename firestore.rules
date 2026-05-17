@@ -78,7 +78,10 @@ service cloud.firestore {
     // /trade_proposals/{id}
     // -----------------------------------------------------------------------
     match /trade_proposals/{id} {
-      allow read: if isAdmin() ||
+      // Admin can read all; viewer can read their own (get + filtered list)
+      allow get: if isAdmin() ||
+        (request.auth != null && request.auth.uid == resource.data.fromUserId);
+      allow list: if isAdmin() ||
         (request.auth != null && request.auth.uid == resource.data.fromUserId);
 
       // Any authenticated viewer can submit a proposal

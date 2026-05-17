@@ -25,44 +25,75 @@ class UserManagementScreen extends ConsumerWidget {
         error: (e, _) => Center(child: Text('Ошибка: $e')),
         data: (users) {
           if (users.isEmpty) {
-            return const Center(child: Text('Нет зарегистрированных пользователей'));
+            return const Center(
+              child: Text('Нет зарегистрированных пользователей'),
+            );
           }
           return ListView.builder(
+            padding: const EdgeInsets.symmetric(vertical: 8),
             itemCount: users.length,
             itemBuilder: (context, index) {
               final user = users[index];
               final isSelf = user.id == currentUser?.uid;
               final isAdmin = user.role == 'admin';
-              return ListTile(
-                leading: CircleAvatar(
-                  backgroundColor:
-                      isAdmin ? Colors.purple : Colors.teal,
-                  child: Text(
-                    user.displayName.isNotEmpty
-                        ? user.displayName[0].toUpperCase()
-                        : user.email[0].toUpperCase(),
-                    style: const TextStyle(color: Colors.white),
+              final initial = user.displayName.isNotEmpty
+                  ? user.displayName[0].toUpperCase()
+                  : user.email[0].toUpperCase();
+
+              return Card(
+                margin:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
                   ),
-                ),
-                title: Text(
-                  user.displayName.isNotEmpty ? user.displayName : user.email,
-                ),
-                subtitle: Text(user.email),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Chip(
-                      label: Text(isAdmin ? 'Админ' : 'Просмотр'),
-                      backgroundColor:
-                          isAdmin ? Colors.purple[100] : Colors.teal[100],
-                    ),
-                    const SizedBox(width: 4),
-                    _RoleButton(
-                      user: user,
-                      isSelf: isSelf,
-                      isAdmin: isAdmin,
-                    ),
-                  ],
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        backgroundColor:
+                            isAdmin ? Colors.purple : Colors.teal,
+                        child: Text(
+                          initial,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user.displayName.isNotEmpty
+                                  ? user.displayName
+                                  : user.email,
+                              style: Theme.of(context).textTheme.bodyLarge,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              user.email,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(color: Colors.grey[600]),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      if (isSelf)
+                        Text(
+                          isAdmin ? 'Админ' : 'Просмотр',
+                          style: TextStyle(
+                            color: isAdmin ? Colors.purple : Colors.teal,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        )
+                      else
+                        _RoleDropdown(user: user),
+                    ],
+                  ),
                 ),
               );
             },
@@ -73,28 +104,22 @@ class UserManagementScreen extends ConsumerWidget {
   }
 }
 
-class _RoleButton extends ConsumerStatefulWidget {
-  const _RoleButton({
-    required this.user,
-    required this.isSelf,
-    required this.isAdmin,
-  });
+class _RoleDropdown extends ConsumerStatefulWidget {
+  const _RoleDropdown({required this.user});
 
   final AppUser user;
-  final bool isSelf;
-  final bool isAdmin;
 
   @override
-  ConsumerState<_RoleButton> createState() => _RoleButtonState();
+  ConsumerState<_RoleDropdown> createState() => _RoleDropdownState();
 }
 
-class _RoleButtonState extends ConsumerState<_RoleButton> {
+class _RoleDropdownState extends ConsumerState<_RoleDropdown> {
   bool _loading = false;
 
-  Future<void> _toggle() async {
+  Future<void> _setRole(String newRole) async {
+    if (newRole == widget.user.role) return;
     setState(() => _loading = true);
     try {
-      final newRole = widget.isAdmin ? 'viewer' : 'admin';
       await ref.read(functionsServiceProvider).callSetUserRole(
             targetUid: widget.user.id,
             role: newRole,
@@ -112,9 +137,8 @@ class _RoleButtonState extends ConsumerState<_RoleButton> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Ошибка: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Ошибка: $e')));
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -123,7 +147,6 @@ class _RoleButtonState extends ConsumerState<_RoleButton> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.isSelf) return const SizedBox.shrink();
     if (_loading) {
       return const SizedBox(
         width: 24,
@@ -131,9 +154,17 @@ class _RoleButtonState extends ConsumerState<_RoleButton> {
         child: CircularProgressIndicator(strokeWidth: 2),
       );
     }
-    return TextButton(
-      onPressed: _toggle,
-      child: Text(widget.isAdmin ? 'Отозвать' : 'Назначить'),
+    final role = ['viewer', 'admin'].contains(widget.user.role)
+        ? widget.user.role
+        : 'viewer';
+    return DropdownButton<String>(
+      value: role,
+      underline: const SizedBox.shrink(),
+      items: const [
+        DropdownMenuItem(value: 'viewer', child: Text('Просмотр')),
+        DropdownMenuItem(value: 'admin', child: Text('Админ')),
+      ],
+      onChanged: (v) => v != null ? _setRole(v) : null,
     );
   }
 }

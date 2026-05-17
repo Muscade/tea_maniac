@@ -23,6 +23,16 @@ class TradeProposalService {
             .toList());
   }
 
+  Stream<List<TradeProposal>> getForUser(String uid) {
+    return _db
+        .collection('trade_proposals')
+        .where('fromUserId', isEqualTo: uid)
+        .snapshots()
+        .map((snap) => snap.docs
+            .map((doc) => TradeProposal.fromJson(doc.id, doc.data()))
+            .toList());
+  }
+
   Future<void> updateStatus(
     String proposalId,
     TradeProposalStatus status, {

@@ -74,10 +74,26 @@ class _BrandsTab extends ConsumerWidget {
                       subtitle: brand.country != null
                           ? Text(brand.country!)
                           : null,
-                      trailing: IconButton(
-                        icon: const Icon(Icons.edit_outlined),
-                        onPressed: () =>
-                            _showBrandDialog(context, innerRef, brand: brand),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: () =>
+                                _showBrandDialog(context, innerRef, brand: brand),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete_outline,
+                                color: Colors.red),
+                            onPressed: () async {
+                              final ok = await _confirmDeleteBrand(
+                                  context, innerRef, brand);
+                              if (!ok && context.mounted) {
+                                // error already shown in _confirmDeleteBrand
+                              }
+                            },
+                          ),
+                        ],
                       ),
                     ),
                   );
@@ -263,10 +279,21 @@ class _TagsTab extends ConsumerWidget {
                               backgroundColor: Colors.grey,
                             ),
                       title: Text(tag.name),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.edit_outlined),
-                        onPressed: () =>
-                            _showTagDialog(context, innerRef, tag: tag),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: () =>
+                                _showTagDialog(context, innerRef, tag: tag),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete_outline,
+                                color: Colors.red),
+                            onPressed: () =>
+                                _confirmDeleteTag(context, innerRef, tag),
+                          ),
+                        ],
                       ),
                     ),
                   );

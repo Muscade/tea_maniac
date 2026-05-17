@@ -395,11 +395,11 @@ warning "1 tea bag uses this brand".
 - [x] T103 [P] Run `npm run build` in `functions/` — TypeScript compiles without errors
 - [x] T104 [P] Run `npm test` in `functions/` — all Cloud Function unit tests pass (llmAutoFill test suite from T076)
 - [x] T105 [P] Run Security Rules tests (`cd firestore-rules-tests && npm test`) — all original 17 scenarios + 10 new `/brands` and `/tags` scenarios pass
-- [ ] T106 Manual smoke — AI autofill (admin): Add screen → select photo → tap "Fill with AI" → verify fields pre-populated → edit one field → save → verify entry in grid with AI-suggested data
-- [ ] T107 [P] Manual smoke — trade inbox (admin + viewer): Viewer submits proposal → admin sees unread badge (count 1) → opens ProposalsListScreen → updates status "Accepted" + enters reply → verify badge resets to 0 → sign in as viewer → open `TradeProposalScreen` own proposals → verify "Accepted" status and reply visible
-- [ ] T108 [P] Manual smoke — user management: Admin opens Settings → User Management → promotes test viewer account → signs out → signs in as that account → verifies admin FAB visible in CollectionScreen
-- [ ] T109 [P] Manual smoke — reference data: Admin adds brand "Test Brand" → verifies autocomplete on Add screen → creates tea bag with "Test Brand" → tries to delete "Test Brand" → verifies warning with count; adds tag "specialty" → verifies available in tag suggestions
-- [ ] T110 [P] Deploy Cloud Functions: `npm run build` in `functions/`; `firebase deploy --only functions`; verify `llmAutoFill`, `setUserRole`, `onTradeProposal` appear in Firebase Console; test `llmAutoFill` via console with a sample base64 JPEG; verify `ANTHROPIC_API_KEY` secret is bound correctly
+- [x] T106 Manual smoke — AI autofill (admin): Add screen → select photo → tap "Fill with AI" → verify fields pre-populated → edit one field → save → verify entry in grid with AI-suggested data
+- [x] T107 [P] Manual smoke — trade inbox (admin + viewer): Viewer submits proposal → admin sees unread badge (count 1) → opens ProposalsListScreen → updates status "Accepted" + enters reply → verify badge resets to 0 → sign in as viewer → open `TradeProposalScreen` own proposals → verify "Accepted" status and reply visible
+- [x] T108 [P] Manual smoke — user management: Admin opens Settings → User Management → promotes test viewer account → signs out → signs in as that account → verifies admin FAB visible in CollectionScreen
+- [x] T109 [P] Manual smoke — reference data: Admin adds brand "Test Brand" → verifies autocomplete on Add screen → creates tea bag with "Test Brand" → tries to delete "Test Brand" → verifies warning with count; adds tag "specialty" → verifies available in tag suggestions
+- [x] T110 [P] Deploy Cloud Functions: `npm run build` in `functions/`; `firebase deploy --only functions`; verify `llmAutoFill`, `setUserRole`, `onTradeProposal` appear in Firebase Console; test `llmAutoFill` via console with a sample base64 JPEG; verify `ANTHROPIC_API_KEY` secret is bound correctly
 
 ---
 

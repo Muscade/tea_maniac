@@ -111,12 +111,18 @@ class _TradeProposalScreenState extends ConsumerState<TradeProposalScreen> {
             // Show viewer's sent proposals for this tea bag
             if (user != null)
               StreamBuilder<List<TradeProposal>>(
-                stream: TradeProposalService().getAll(),
+                stream: ref
+                    .read(tradeProposalServiceProvider)
+                    .getForUser(user.uid),
                 builder: (context, snap) {
+                  if (snap.hasError) {
+                    return Text(
+                      'Ошибка: ${snap.error}',
+                      style: const TextStyle(color: Colors.red, fontSize: 12),
+                    );
+                  }
                   final myProposals = (snap.data ?? [])
-                      .where((p) =>
-                          p.fromUserId == user.uid &&
-                          p.targetTeaBagId == widget.teaBagId)
+                      .where((p) => p.targetTeaBagId == widget.teaBagId)
                       .toList();
                   if (myProposals.isEmpty) return const SizedBox.shrink();
                   return Column(

@@ -42,5 +42,12 @@
   "saveButton": "Сохранить",
   "photoRequired": "Фото обязательно",
   "offlinePhotoWarning": "Загрузка фото требует подключения",
-  "aiAutofillButton": "Заполнить с AI (скоро)"
+  "aiAutofillButton": "Заполнить с AI (скоро)",
+
+  "deleteConfirmTitle": "Удалить пакетик?",
+  "deleteConfirmBody": "Это действие нельзя отменить.",
+  "deleteButton": "Удалить",
+  "cancelButton": "Отмена",
+  "updateSuccess": "Изменения сохранены",
+  "deleteSuccess": "Пакетик удалён"
 }

@@ -76,5 +76,18 @@
   "offlinePhotoWarning": "Photo upload requires a connection",
   "@offlinePhotoWarning": {},
   "aiAutofillButton": "Fill with AI (coming soon)",
-  "@aiAutofillButton": {}
+  "@aiAutofillButton": {},
+
+  "deleteConfirmTitle": "Delete tea bag?",
+  "@deleteConfirmTitle": {},
+  "deleteConfirmBody": "This action cannot be undone.",
+  "@deleteConfirmBody": {},
+  "deleteButton": "Delete",
+  "@deleteButton": {},
+  "cancelButton": "Cancel",
+  "@cancelButton": {},
+  "updateSuccess": "Changes saved",
+  "@updateSuccess": {},
+  "deleteSuccess": "Tea bag deleted",
+  "@deleteSuccess": {}
 }

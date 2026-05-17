@@ -10,7 +10,7 @@ import '../../shared/widgets/rating_stars.dart';
 import '../../shared/widgets/tag_chip.dart';
 import '../collection/collection_providers.dart';
 
-final _teaBagByIdProvider =
+final teaBagByIdProvider =
     FutureProvider.family<TeaBag?, String>((ref, id) async {
   return ref.read(teaBagServiceProvider).getById(id);
 });
@@ -22,7 +22,7 @@ class DetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final teaBagAsync = ref.watch(_teaBagByIdProvider(teaBagId));
+    final teaBagAsync = ref.watch(teaBagByIdProvider(teaBagId));
 
     return teaBagAsync.when(
       loading: () => Scaffold(
@@ -46,17 +46,16 @@ class DetailScreen extends ConsumerWidget {
   }
 }
 
-class _DetailView extends StatelessWidget {
+class _DetailView extends ConsumerWidget {
   const _DetailView({required this.tea});
   final TeaBag tea;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
         title: Text(tea.name),
         actions: [
-          // Admin-only: shown after auth check is wired in Phase 6
           IconButton(
             icon: const Icon(Icons.edit),
             tooltip: 'Редактировать',
@@ -65,7 +64,7 @@ class _DetailView extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.delete_outline),
             tooltip: 'Удалить',
-            onPressed: () => _confirmDelete(context),
+            onPressed: () => _confirmDelete(context, ref),
           ),
         ],
       ),
@@ -166,28 +165,37 @@ class _DetailView extends StatelessWidget {
         ),
       );
 
-  Future<void> _confirmDelete(BuildContext context) async {
-    // Wired to TeaBagService.delete() in T043
-    showDialog<void>(
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Удалить пакетик?'),
         content: Text('«${tea.name}» будет удалён навсегда.'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
+            onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('Отмена'),
           ),
           TextButton(
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(ctx).colorScheme.error,
             ),
-            onPressed: () => Navigator.of(ctx).pop(),
+            onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Удалить'),
           ),
         ],
       ),
     );
+
+    if (confirmed == true && context.mounted) {
+      await ref.read(teaBagServiceProvider).delete(tea.id);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Пакетик удалён')),
+        );
+        context.go(AppRoutes.collection);
+      }
+    }
   }
 }
 

@@ -134,12 +134,12 @@ Add a new tag in the edit form, save, verify tag appears on detail screen.
 
 ### Implementation for User Story 3
 
-- [ ] T040 [US3] Add `TeaBagService.update(TeaBag tea, File? newPhoto)` in `lib/services/tea_bag_service.dart` — if `newPhoto` provided, upload new photo, update `imageUrl`, delete old file from Storage (`tea_bags/{id}/main.jpg` replaced by overwrite); regenerate `searchTokens`; write updated Firestore document with `updatedAt: Timestamp.now()`
-- [ ] T041 [P] [US3] Add `TeaBagService.delete(String teaBagId)` — delete Firestore document at `/tea_bags/{teaBagId}`; delete `tea_bags/{teaBagId}/main.jpg` from Firebase Storage (ignore Storage 404 errors)
-- [ ] T042 [US3] Wire `AddEditScreen` in edit mode: when navigating to `/edit/:id`, load existing `TeaBag` from `TeaBagService`, pre-populate all form fields; Save button calls `TeaBagService.update()`; show success snackbar on return
-- [ ] T043 [US3] Add delete confirmation dialog in `DetailScreen` — `showDialog` with destructive "Delete" button and "Cancel"; on confirm call `TeaBagService.delete()` and navigate back to `CollectionScreen`
-- [ ] T044 [P] [US3] Add inline tag input in `AddEditScreen` — text field + "Add" icon that appends to tags list; each tag shown as `TagChip` with delete (×) button; tags stored as lowercase strings
-- [ ] T045 [P] [US3] Add ARB strings for edit/delete: `deleteConfirmTitle`, `deleteConfirmBody`, `deleteButton`, `cancelButton`, `updateSuccess`, `deleteSuccess`; re-run `flutter gen-l10n`
+- [x] T040 [US3] Add `TeaBagService.update(TeaBag tea, File? newPhoto)` in `lib/services/tea_bag_service.dart` — if `newPhoto` provided, upload new photo, update `imageUrl`, delete old file from Storage (`tea_bags/{id}/main.jpg` replaced by overwrite); regenerate `searchTokens`; write updated Firestore document with `updatedAt: Timestamp.now()`
+- [x] T041 [P] [US3] Add `TeaBagService.delete(String teaBagId)` — delete Firestore document at `/tea_bags/{teaBagId}`; delete `tea_bags/{teaBagId}/main.jpg` from Firebase Storage (ignore Storage 404 errors)
+- [x] T042 [US3] Wire `AddEditScreen` in edit mode: when navigating to `/edit/:id`, load existing `TeaBag` from `TeaBagService`, pre-populate all form fields; Save button calls `TeaBagService.update()`; show success snackbar on return
+- [x] T043 [US3] Add delete confirmation dialog in `DetailScreen` — `showDialog` with destructive "Delete" button and "Cancel"; on confirm call `TeaBagService.delete()` and navigate back to `CollectionScreen`
+- [x] T044 [P] [US3] Add inline tag input in `AddEditScreen` — text field + "Add" icon that appends to tags list; each tag shown as `TagChip` with delete (×) button; tags stored as lowercase strings
+- [x] T045 [P] [US3] Add ARB strings for edit/delete: `deleteConfirmTitle`, `deleteConfirmBody`, `deleteButton`, `cancelButton`, `updateSuccess`, `deleteSuccess`; re-run `flutter gen-l10n`
 
 **Checkpoint**: Admin can edit any field and see changes immediately in the grid; deletion
 with confirmation removes the entry; tags can be managed inline during add/edit.

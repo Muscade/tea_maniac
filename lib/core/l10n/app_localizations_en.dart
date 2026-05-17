@@ -120,4 +120,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiAutofillButton => 'Fill with AI (coming soon)';
+
+  @override
+  String get deleteConfirmTitle => 'Delete tea bag?';
+
+  @override
+  String get deleteConfirmBody => 'This action cannot be undone.';
+
+  @override
+  String get deleteButton => 'Delete';
+
+  @override
+  String get cancelButton => 'Cancel';
+
+  @override
+  String get updateSuccess => 'Changes saved';
+
+  @override
+  String get deleteSuccess => 'Tea bag deleted';
 }

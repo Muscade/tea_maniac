@@ -121,4 +121,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aiAutofillButton => 'Заполнить с AI (скоро)';
+
+  @override
+  String get deleteConfirmTitle => 'Удалить пакетик?';
+
+  @override
+  String get deleteConfirmBody => 'Это действие нельзя отменить.';
+
+  @override
+  String get deleteButton => 'Удалить';
+
+  @override
+  String get cancelButton => 'Отмена';
+
+  @override
+  String get updateSuccess => 'Изменения сохранены';
+
+  @override
+  String get deleteSuccess => 'Пакетик удалён';
 }

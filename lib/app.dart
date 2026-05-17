@@ -16,21 +16,25 @@ class App extends ConsumerStatefulWidget {
 }
 
 class _AppState extends ConsumerState<App> {
-  late final GoRouter _router;
+  GoRouter? _router;
 
   @override
-  void initState() {
-    super.initState();
-    _router = buildRouter(ProviderScope.containerOf(context));
-    appRouter = _router;
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_router == null) {
+      _router = buildRouter(ProviderScope.containerOf(context));
+      appRouter = _router!;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final locale = ref.watch(localeProvider);
+    final router = _router;
+    if (router == null) return const SizedBox.shrink();
 
     return MaterialApp.router(
-      routerConfig: _router,
+      routerConfig: router,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       locale: locale,
